@@ -8,8 +8,7 @@ interface MakuLogoProps {
 
 /**
  * Maku Iconic Brand Mark — "The Chosen Frame" (Concept 03)
- * Inspired by Japanese Sanzon-seki (3 Zen stones) & film frames:
- * picking 1 right title out of many.
+ * Light-mode optimized: Graphite Ink + Translucent Stone + Moss Sage
  */
 export function MakuLogo({ className = "h-6 w-6" }: MakuLogoProps) {
   return (
@@ -20,9 +19,9 @@ export function MakuLogo({ className = "h-6 w-6" }: MakuLogoProps) {
       className={className}
       aria-hidden="true"
     >
-      <rect x="7" y="13" width="10" height="24" rx="5" fill="#EFECE6" fillOpacity="0.32" />
-      <rect x="19" y="8" width="10" height="28" rx="5" fill="#EFECE6" />
-      <rect x="31" y="15" width="10" height="24" rx="5" fill="#8FA689" />
+      <rect x="7" y="13" width="10" height="24" rx="5" fill="#171717" fillOpacity="0.22" />
+      <rect x="19" y="8" width="10" height="28" rx="5" fill="#171717" />
+      <rect x="31" y="15" width="10" height="24" rx="5" fill="#5F7A5A" />
     </svg>
   );
 }

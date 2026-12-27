@@ -19,35 +19,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className="dark">
+    <html lang="th">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
       </head>
       <body
-        className="min-h-screen bg-[#0b0b0a] text-[#efece6] antialiased"
+        className="min-h-screen bg-[#fafafa] text-[#171717] antialiased"
         style={{
           fontFamily: "'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif",
         }}
       >
-        {/* Ultra-subtle Karesansui (Zen Raked-Sand) Ambient Background Geometry */}
+        {/* Ultra-subtle Karesansui Zen ripples on sunlit white canvas */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.032]"
+          className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.045]"
           viewBox="0 0 1440 900"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
-          <circle cx="1200" cy="220" r="180" stroke="#EFECE6" strokeWidth="1" />
-          <circle cx="1200" cy="220" r="245" stroke="#EFECE6" strokeWidth="1" />
-          <circle cx="1200" cy="220" r="310" stroke="#EFECE6" strokeWidth="1" />
-          <circle cx="180" cy="780" r="220" stroke="#EFECE6" strokeWidth="1" />
-          <circle cx="180" cy="780" r="295" stroke="#EFECE6" strokeWidth="1" />
+          <circle cx="1220" cy="200" r="190" stroke="#171717" strokeWidth="1" />
+          <circle cx="1220" cy="200" r="255" stroke="#171717" strokeWidth="1" />
+          <circle cx="1220" cy="200" r="320" stroke="#171717" strokeWidth="1" />
+          <circle cx="160" cy="780" r="220" stroke="#171717" strokeWidth="1" />
+          <circle cx="160" cy="780" r="290" stroke="#171717" strokeWidth="1" />
         </svg>
+
         <KinoraProvider>
           <Navbar />
           <main className="relative z-10 min-h-screen">{children}</main>

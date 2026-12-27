@@ -110,7 +110,6 @@ export default function SpinPage() {
         return;
       }
 
-      // Maku Cinema Shutter micro-shuffle (2 quick flash previews -> settle)
       setIsShuffling(true);
       const flash1 =
         poolWithoutCurrent[Math.floor(Math.random() * poolWithoutCurrent.length)];
@@ -133,7 +132,6 @@ export default function SpinPage() {
     [candidatePool, currentPick, isShuffling, recordSignal, recordSpin]
   );
 
-  // Initial pick
   useEffect(() => {
     if (!currentPick && candidatePool.length > 0) {
       const first = pickWeightedRandom(candidatePool);
@@ -144,7 +142,6 @@ export default function SpinPage() {
     }
   }, [candidatePool, currentPick]);
 
-  // Keyboard shortcuts: Space = Spin, F = Favorite, W = Watchlist
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -199,8 +196,8 @@ export default function SpinPage() {
   const isWatched = inter?.status === "watched";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-transparent px-4 pb-28 pt-24 sm:px-6 md:pb-16">
-      {/* Ambient Projector Backdrop (softly shifts with the active film's poster) */}
+    <div className="relative min-h-screen overflow-hidden bg-transparent px-5 pb-28 pt-24 sm:px-8 md:pb-16">
+      {/* Subtle Sunlit Tinted Light Behind Frosted White Stage */}
       {item && (
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <img
@@ -208,20 +205,19 @@ export default function SpinPage() {
             src={item.backdropUrl || item.posterUrl}
             alt=""
             aria-hidden
-            className="h-full w-full scale-125 object-cover opacity-[0.14] blur-[90px] transition-opacity duration-700"
+            className="h-full w-full scale-125 object-cover opacity-[0.12] blur-[100px] transition-opacity duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/75 via-[#060608]/60 to-[#060608]" />
         </div>
       )}
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Quiet Header + Segmented Mode Switch */}
+        {/* Quiet Header + Magnetic Mode Switch */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-medium tracking-tight text-[#171717] sm:text-3xl">
               {t.spin.title}
             </h1>
-            <p className="mt-1 text-[13px] text-white/50">{t.spin.subtitle}</p>
+            <p className="mt-1 text-[13px] text-[#737373]">{t.spin.subtitle}</p>
           </div>
 
           <SlidingTabs
@@ -234,7 +230,7 @@ export default function SpinPage() {
               {
                 id: "filtered",
                 label: t.spin.modeFiltered,
-                icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />,
+                icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />,
               },
             ]}
           />
@@ -247,8 +243,8 @@ export default function SpinPage() {
             onClick={() => setUseMyApps((v) => !v)}
             className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition ${
               useMyApps
-                ? "bg-white text-black"
-                : "glass-pill text-white/70 hover:text-white"
+                ? "bg-[#171717] text-white"
+                : "glass-pill text-[#525252] hover:text-[#171717]"
             }`}
           >
             {t.spin.appsLabel} ({profile.subscribedProviderIds.length})
@@ -261,25 +257,24 @@ export default function SpinPage() {
             }
             className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition ${
               filters.watchlistOnly
-                ? "bg-white text-black"
-                : "glass-pill text-white/70 hover:text-white"
+                ? "bg-[#171717] text-white"
+                : "glass-pill text-[#525252] hover:text-[#171717]"
             }`}
           >
             {t.spin.watchlistOnlyLabel}
           </button>
 
-          <span className="ml-auto text-[12px] text-white/45 tabular-nums">
+          <span className="ml-auto text-[12px] text-[#737373] tabular-nums">
             {candidatePool.length} {t.spin.poolCount}
           </span>
         </div>
 
-        {/* Collapsible Smoked-Glass Filter Panel */}
+        {/* Collapsible Frosted White Filter Panel */}
         {mode === "filtered" && (
           <div className="glass-surface mt-4 space-y-5 rounded-3xl p-5 animate-fade-up">
             <div className="grid gap-5 md:grid-cols-3">
-              {/* Format */}
               <div>
-                <p className="mb-2.5 text-[12px] font-medium text-white/45">
+                <p className="mb-2.5 text-[12px] font-medium text-[#737373]">
                   {t.spin.typeLabel}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -292,8 +287,8 @@ export default function SpinPage() {
                         onClick={() => toggleCategory(cat)}
                         className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition ${
                           active
-                            ? "bg-white text-black"
-                            : "bg-white/[0.06] text-white/70 hover:bg-white/12 hover:text-white"
+                            ? "bg-[#171717] text-white"
+                            : "border border-[#171717]/[0.08] bg-white/75 text-[#525252] hover:text-[#171717]"
                         }`}
                       >
                         {CATEGORY_LABELS[cat][locale]}
@@ -303,9 +298,8 @@ export default function SpinPage() {
                 </div>
               </div>
 
-              {/* Mood */}
               <div>
-                <p className="mb-2.5 text-[12px] font-medium text-white/45">
+                <p className="mb-2.5 text-[12px] font-medium text-[#737373]">
                   {t.spin.moodLabel}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -323,8 +317,8 @@ export default function SpinPage() {
                         }
                         className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
                           active
-                            ? "bg-white text-black"
-                            : "bg-white/[0.06] text-white/70 hover:bg-white/12 hover:text-white"
+                            ? "bg-[#171717] text-white"
+                            : "border border-[#171717]/[0.08] bg-white/75 text-[#525252] hover:text-[#171717]"
                         }`}
                       >
                         {labels[locale]}
@@ -334,10 +328,9 @@ export default function SpinPage() {
                 </div>
               </div>
 
-              {/* Era, Rating, Runtime */}
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <p className="mb-2 text-[11px] font-medium text-white/45">
+                  <p className="mb-2 text-[11px] font-medium text-[#737373]">
                     {t.spin.yearLabel}
                   </p>
                   <select
@@ -348,7 +341,7 @@ export default function SpinPage() {
                         yearMin: e.target.value ? Number(e.target.value) : undefined,
                       }))
                     }
-                    className="w-full rounded-xl border border-white/12 bg-black/40 px-2.5 py-2 text-xs text-white outline-none"
+                    className="w-full rounded-xl border border-[#171717]/10 bg-white/90 px-2.5 py-2 text-xs text-[#171717] outline-none"
                   >
                     <option value="">{t.common.all}</option>
                     <option value="2022">2022+</option>
@@ -357,7 +350,7 @@ export default function SpinPage() {
                   </select>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-medium text-white/45">
+                  <p className="mb-2 text-[11px] font-medium text-[#737373]">
                     {t.spin.ratingLabel}
                   </p>
                   <select
@@ -368,7 +361,7 @@ export default function SpinPage() {
                         minRating: e.target.value ? Number(e.target.value) : undefined,
                       }))
                     }
-                    className="w-full rounded-xl border border-white/12 bg-black/40 px-2.5 py-2 text-xs text-white outline-none"
+                    className="w-full rounded-xl border border-[#171717]/10 bg-white/90 px-2.5 py-2 text-xs text-[#171717] outline-none"
                   >
                     <option value="">{t.common.all}</option>
                     <option value="7.5">7.5+</option>
@@ -377,7 +370,7 @@ export default function SpinPage() {
                   </select>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-medium text-white/45">
+                  <p className="mb-2 text-[11px] font-medium text-[#737373]">
                     {t.spin.runtimeLabel}
                   </p>
                   <select
@@ -396,7 +389,7 @@ export default function SpinPage() {
                         maxEpisodes: v === "short" ? 14 : undefined,
                       }));
                     }}
-                    className="w-full rounded-xl border border-white/12 bg-black/40 px-2.5 py-2 text-xs text-white outline-none"
+                    className="w-full rounded-xl border border-[#171717]/10 bg-white/90 px-2.5 py-2 text-xs text-[#171717] outline-none"
                   >
                     <option value="">{t.spin.anyLength}</option>
                     <option value="2h">{t.spin.under2h}</option>
@@ -406,9 +399,8 @@ export default function SpinPage() {
               </div>
             </div>
 
-            {/* Genres */}
             <div>
-              <p className="mb-2.5 text-[12px] font-medium text-white/45">
+              <p className="mb-2.5 text-[12px] font-medium text-[#737373]">
                 {t.spin.genreLabel}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -421,8 +413,8 @@ export default function SpinPage() {
                       onClick={() => toggleGenre(key)}
                       className={`rounded-full px-3 py-1 text-[12px] font-medium transition ${
                         active
-                          ? "bg-white text-black"
-                          : "bg-white/[0.05] text-white/65 hover:bg-white/12 hover:text-white"
+                          ? "bg-[#171717] text-white"
+                          : "border border-[#171717]/[0.08] bg-white/75 text-[#525252] hover:text-[#171717]"
                       }`}
                     >
                       {labels[locale]}
@@ -432,8 +424,7 @@ export default function SpinPage() {
               </div>
             </div>
 
-            {/* Streaming Apps + Reset */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#171717]/[0.08] pt-4">
               <div className="flex flex-wrap gap-2">
                 {STREAMING_CATALOG.map((p) => {
                   const active = filters.providerIds.includes(p.id);
@@ -445,8 +436,8 @@ export default function SpinPage() {
                       title={p.name}
                       className={`rounded-xl border p-1 transition ${
                         active
-                          ? "border-white/50 bg-white/15 ring-1 ring-white/30"
-                          : "border-white/10 bg-white/[0.03] opacity-60 hover:opacity-100"
+                          ? "border-[#171717] bg-white ring-1 ring-[#171717]/20"
+                          : "border-[#171717]/10 bg-white/60 opacity-60 hover:opacity-100"
                       }`}
                     >
                       <ProviderIcon id={p.id} name={p.name} size="sm" />
@@ -460,20 +451,20 @@ export default function SpinPage() {
                   setFilters(DEFAULT_FILTERS);
                   setUseMyApps(false);
                 }}
-                className="flex items-center gap-1.5 text-[12px] font-medium text-white/50 transition hover:text-white"
+                className="flex items-center gap-1.5 text-[12px] font-medium text-[#737373] transition hover:text-[#171717]"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t.common.resetFilters}
               </button>
             </div>
           </div>
         )}
 
-        {/* Spotlight Glass Card with Cinema Shutter Reveal */}
+        {/* Spotlight Frosted White Glass Card */}
         <div className="mt-6">
           {!item ? (
             <div className="glass-surface flex flex-col items-center justify-center rounded-3xl px-6 py-20 text-center">
-              <p className="text-sm font-medium text-white/75">{t.common.noResults}</p>
+              <p className="text-sm font-medium text-[#525252]">{t.common.noResults}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -489,20 +480,11 @@ export default function SpinPage() {
           ) : (
             <div
               key={`${item.id}-${spinNonce}`}
-              className={`glass-panel relative overflow-hidden rounded-3xl ${
+              className={`glass-panel relative overflow-hidden rounded-[24px] ${
                 isShuffling ? "opacity-60 blur-[2px] transition duration-150" : "animate-shutter"
               }`}
             >
-              {/* Specular Light Sweep Gimmick on Reveal */}
-              {!isShuffling && (
-                <div
-                  aria-hidden
-                  className="animate-glass-sweep pointer-events-none absolute inset-y-0 left-0 z-20 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent"
-                />
-              )}
-
               <div className="grid lg:grid-cols-12">
-                {/* Left: Trailer / Backdrop Surface */}
                 <div className="relative lg:col-span-7">
                   <TrailerPlayer
                     youtubeId={item.youtubeTrailerId}
@@ -517,37 +499,34 @@ export default function SpinPage() {
                     className="h-full min-h-[280px] rounded-none lg:min-h-[460px]"
                     aspect="fill"
                   />
-                  {/* Trusted Rating Badge (IMDb / RT / MAL) on top-left */}
                   <div className="pointer-events-none absolute left-4 top-4 z-10">
                     <RatingBadge item={item} showRT />
                   </div>
                 </div>
 
-                {/* Right: Quiet Editorial Details + Glass Actions */}
                 <div className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-5">
                   <div className="space-y-4">
-                    {/* Hairline Metadata Strip */}
-                    <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-white/60 tabular-nums">
-                      <span className="font-medium text-white">
+                    <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-[#525252] tabular-nums">
+                      <span className="font-medium text-[#4d6b48]">
                         {currentPick.matchPercent}% {t.common.match}
                       </span>
-                      <span className="h-3 w-px bg-white/18" />
+                      <MetaDivider />
                       <span>{CATEGORY_LABELS[item.category][locale]}</span>
-                      <span className="h-3 w-px bg-white/18" />
+                      <MetaDivider />
                       <span>{item.releaseYear}</span>
                       {item.episodeCount ? (
                         <>
-                          <span className="h-3 w-px bg-white/18" />
+                          <MetaDivider />
                           <span className="flex items-center gap-1">
-                            <Tv className="h-3 w-3" strokeWidth={1.75} />
+                            <Tv className="h-3 w-3" strokeWidth={1.6} />
                             {item.episodeCount} {t.common.episodes}
                           </span>
                         </>
                       ) : item.runtimeMinutes ? (
                         <>
-                          <span className="h-3 w-px bg-white/18" />
+                          <MetaDivider />
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" strokeWidth={1.75} />
+                            <Clock className="h-3 w-3" strokeWidth={1.6} />
                             {item.runtimeMinutes} {t.common.minutes}
                           </span>
                         </>
@@ -555,13 +534,13 @@ export default function SpinPage() {
                     </div>
 
                     <div>
-                      <h2 className="text-2xl font-semibold leading-snug tracking-tight text-white">
+                      <h2 className="text-2xl font-medium leading-snug tracking-tight text-[#171717]">
                         {locale === "th" ? item.titleTh : item.titleEn}
                       </h2>
                       {locale === "th" && item.titleTh !== item.titleEn && (
-                        <p className="mt-0.5 text-[12px] text-white/45">{item.titleEn}</p>
+                        <p className="mt-0.5 text-[12px] text-[#737373]">{item.titleEn}</p>
                       )}
-                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/65">
+                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#525252]">
                         <span>{locale === "th" ? currentPick.reasonTh : currentPick.reasonEn}</span>
                         <MetaDivider />
                         <span>
@@ -573,13 +552,12 @@ export default function SpinPage() {
                       </p>
                     </div>
 
-                    <p className="line-clamp-4 text-[14px] leading-relaxed text-white/70">
+                    <p className="line-clamp-4 text-[14px] leading-relaxed text-[#525252]">
                       {locale === "th" ? item.synopsisTh : item.synopsisEn}
                     </p>
 
-                    {/* Quiet Monochrome Liquid Glass Provider Links */}
                     <div className="pt-1">
-                      <p className="mb-2.5 text-[11px] font-medium text-white/40">
+                      <p className="mb-2.5 text-[11px] font-medium text-[#737373]">
                         {t.common.watchOn}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
@@ -591,27 +569,26 @@ export default function SpinPage() {
                             rel="noopener noreferrer"
                             onClick={() => recordOutboundWatch(item.id)}
                             title={p.name}
-                            className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
+                            className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-[#171717]"
                           >
                             <ProviderIcon id={p.id} name={p.name} size="sm" />
-                            <ArrowUpRight className="h-3.5 w-3.5 text-white/50 transition group-hover:text-white" strokeWidth={1.75} />
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#737373] transition group-hover:text-[#171717]" strokeWidth={1.6} />
                           </a>
                         ))}
                       </div>
                     </div>
                   </div>
 
-                  {/* Primary Spin + Feedback Bar */}
-                  <div className="mt-6 space-y-3 border-t border-white/8 pt-5">
+                  <div className="mt-6 space-y-3 border-t border-[#171717]/[0.08] pt-5">
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => spinNext(false)}
                         className="glass-btn-primary flex flex-1 items-center justify-center gap-2.5 rounded-full py-3 text-[14px] font-medium"
                       >
-                        <Dices className="h-4 w-4" strokeWidth={1.75} />
+                        <Dices className="h-4 w-4" strokeWidth={1.6} />
                         <span>{t.common.spinAgain}</span>
-                        <span className="hidden rounded border border-black/15 bg-black/10 px-1.5 py-0.5 text-[10px] font-medium text-black/60 sm:inline-block">
+                        <span className="hidden rounded border border-white/20 bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/80 sm:inline-block">
                           Space
                         </span>
                       </button>
@@ -619,9 +596,9 @@ export default function SpinPage() {
                         type="button"
                         onClick={() => spinNext(true)}
                         title={t.common.surpriseMe}
-                        className="glass-pill flex items-center gap-1.5 rounded-full px-4 py-3 text-[13px] font-medium text-white/80 hover:text-white"
+                        className="glass-pill flex items-center gap-1.5 rounded-full px-4 py-3 text-[13px] font-medium text-[#171717]"
                       >
-                        <Shuffle className="h-4 w-4" strokeWidth={1.75} />
+                        <Shuffle className="h-4 w-4" strokeWidth={1.6} />
                         <span className="hidden sm:inline">{t.common.surpriseMe}</span>
                       </button>
                     </div>
@@ -633,11 +610,11 @@ export default function SpinPage() {
                         title={`${t.common.favorite} (F)`}
                         className={`flex items-center justify-center rounded-xl py-2.5 transition ${
                           isFav
-                            ? "bg-white text-black"
-                            : "glass-pill text-white/70 hover:text-white"
+                            ? "bg-[#171717] text-white"
+                            : "glass-pill text-[#525252] hover:text-[#171717]"
                         }`}
                       >
-                        <Heart className={`h-4 w-4 ${isFav ? "fill-black" : ""}`} strokeWidth={1.75} />
+                        <Heart className={`h-4 w-4 ${isFav ? "fill-white" : ""}`} strokeWidth={1.6} />
                       </button>
                       <button
                         type="button"
@@ -645,11 +622,11 @@ export default function SpinPage() {
                         title={`${t.common.watchlist} (W)`}
                         className={`flex items-center justify-center rounded-xl py-2.5 transition ${
                           isSaved
-                            ? "bg-white text-black"
-                            : "glass-pill text-white/70 hover:text-white"
+                            ? "bg-[#171717] text-white"
+                            : "glass-pill text-[#525252] hover:text-[#171717]"
                         }`}
                       >
-                        <Bookmark className={`h-4 w-4 ${isSaved ? "fill-black" : ""}`} strokeWidth={1.75} />
+                        <Bookmark className={`h-4 w-4 ${isSaved ? "fill-white" : ""}`} strokeWidth={1.6} />
                       </button>
                       <button
                         type="button"
@@ -660,11 +637,11 @@ export default function SpinPage() {
                         title={t.common.watched}
                         className={`flex items-center justify-center rounded-xl py-2.5 transition ${
                           isWatched
-                            ? "bg-white/20 text-white"
-                            : "glass-pill text-white/70 hover:text-white"
+                            ? "bg-[#171717]/15 text-[#171717]"
+                            : "glass-pill text-[#525252] hover:text-[#171717]"
                         }`}
                       >
-                        <Check className="h-4 w-4" strokeWidth={1.75} />
+                        <Check className="h-4 w-4" strokeWidth={1.6} />
                       </button>
                       <button
                         type="button"
@@ -673,9 +650,9 @@ export default function SpinPage() {
                           spinNext(false);
                         }}
                         title={t.common.notInterested}
-                        className="glass-pill flex items-center justify-center rounded-xl py-2.5 text-white/50 hover:text-white"
+                        className="glass-pill flex items-center justify-center rounded-xl py-2.5 text-[#737373] hover:text-[#171717]"
                       >
-                        <ThumbsDown className="h-4 w-4" strokeWidth={1.75} />
+                        <ThumbsDown className="h-4 w-4" strokeWidth={1.6} />
                       </button>
                     </div>
                   </div>

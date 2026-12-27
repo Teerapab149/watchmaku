@@ -34,8 +34,8 @@ export function PosterCard({ item }: PosterCardProps) {
       onClick={() => setSelectedDetailItem(item)}
       className="group relative flex w-[164px] shrink-0 cursor-pointer flex-col sm:w-[192px]"
     >
-      {/* Edge-to-edge poster with Trusted Rating Glass Pill (IMDb / MAL) */}
-      <div className="apple-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#121216]">
+      {/* Pure Gallery 2:3 Poster Floating on White Space */}
+      <div className="apple-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-[#171717]/[0.08] bg-[#f4f4f5] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.12)]">
         {!imgErr && item.posterUrl ? (
           <img
             src={item.posterUrl}
@@ -51,19 +51,19 @@ export function PosterCard({ item }: PosterCardProps) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-end bg-[#15151b] p-4">
-            <span className="text-sm font-medium text-white/80">{title}</span>
+          <div className="flex h-full w-full items-end bg-[#f4f4f5] p-4">
+            <span className="text-sm font-medium text-[#525252]">{title}</span>
           </div>
         )}
 
-        {/* Trusted Rating Badge (IMDb / MAL) on top-right */}
+        {/* Frosted White Rating Badge (IMDb / MAL) */}
         <div className="absolute right-2.5 top-2.5">
           <RatingBadge item={item} />
         </div>
 
-        {/* Frosted glass action bar revealed only on hover */}
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-          <div className="flex items-center gap-1.5">
+        {/* Frosted White Action Bar revealed only on hover */}
+        <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between rounded-xl border border-white/70 bg-white/85 p-1.5 opacity-0 shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-opacity duration-200 group-hover:opacity-100">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={(e) => {
@@ -71,11 +71,13 @@ export function PosterCard({ item }: PosterCardProps) {
                 toggleFavorite(item.id);
               }}
               aria-label="Favorite"
-              className={`glass-pill flex h-8 w-8 items-center justify-center rounded-full ${
-                isFav ? "bg-white text-black" : "text-white"
+              className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                isFav
+                  ? "bg-[#171717] text-white"
+                  : "text-[#525252] hover:bg-[#171717]/8 hover:text-[#171717]"
               }`}
             >
-              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-black" : ""}`} strokeWidth={1.75} />
+              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-white" : ""}`} strokeWidth={1.6} />
             </button>
             <button
               type="button"
@@ -84,25 +86,27 @@ export function PosterCard({ item }: PosterCardProps) {
                 toggleWatchlist(item.id);
               }}
               aria-label="Watchlist"
-              className={`glass-pill flex h-8 w-8 items-center justify-center rounded-full ${
-                isSaved ? "bg-white text-black" : "text-white"
+              className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                isSaved
+                  ? "bg-[#171717] text-white"
+                  : "text-[#525252] hover:bg-[#171717]/8 hover:text-[#171717]"
               }`}
             >
-              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-black" : ""}`} strokeWidth={1.75} />
+              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-white" : ""}`} strokeWidth={1.6} />
             </button>
           </div>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-black">
-            <Play className="ml-0.5 h-3.5 w-3.5 fill-black" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#171717] text-white">
+            <Play className="ml-0.5 h-3 w-3 fill-white" />
           </span>
         </div>
       </div>
 
-      {/* Quiet metadata below poster with vertical pipe divider (no middle dots) */}
+      {/* Crisp Editorial Typography Below Poster */}
       <div className="mt-3 space-y-1 px-0.5">
-        <h3 className="line-clamp-1 text-[14px] font-medium text-[#f5f5f7]">
+        <h3 className="line-clamp-1 text-[14px] font-medium text-[#171717]">
           {title}
         </h3>
-        <div className="flex items-center gap-2 text-[12px] text-white/45 tabular-nums">
+        <div className="flex items-center gap-2 text-[12px] text-[#737373] tabular-nums">
           <span>{item.releaseYear}</span>
           <MetaDivider className="!h-2.5" />
           <span className="line-clamp-1">

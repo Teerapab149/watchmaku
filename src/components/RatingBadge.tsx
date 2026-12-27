@@ -3,17 +3,25 @@
 import React from "react";
 import { MediaItem } from "@/types/media";
 
-export function MetaDivider({ className = "" }: { className?: string }) {
+export function MetaDivider({
+  light = false,
+  className = "",
+}: {
+  light?: boolean;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
-      className={`inline-block h-3 w-px shrink-0 bg-white/20 ${className}`}
+      className={`inline-block h-3 w-px shrink-0 ${
+        light ? "bg-white/30" : "bg-[#171717]/15"
+      } ${className}`}
     />
   );
 }
 
 export function getPrimaryRating(item: MediaItem): {
-  source: "IMDb" | "MAL" | "TMDB";
+  source: "IMDb" | "MAL";
   score: string;
   rt?: string;
   accentClass: string;
@@ -23,15 +31,15 @@ export function getPrimaryRating(item: MediaItem): {
     return {
       source: "MAL",
       score: score.toFixed(item.malScore ? 2 : 1),
-      accentClass: "text-[#7CB4FF]",
+      accentClass: "text-[#2563EB]",
     };
   }
   const score = item.imdbScore ?? item.ratingScore;
   return {
-    source: item.imdbScore ? "IMDb" : "IMDb",
+    source: "IMDb",
     score: score.toFixed(1),
     rt: item.rottenTomatoes ? `${item.rottenTomatoes}%` : undefined,
-    accentClass: "text-[#E8C468]",
+    accentClass: "text-[#9A7420]",
   };
 }
 
@@ -47,15 +55,15 @@ export function RatingBadge({
   const r = getPrimaryRating(item);
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/82 px-2.5 py-0.5 text-[11px] font-medium text-[#171717] shadow-[0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-md tabular-nums ${className}`}
     >
       <span className={`font-semibold ${r.accentClass}`}>{r.source}</span>
-      <span className="text-white">{r.score}</span>
+      <span>{r.score}</span>
       {showRT && r.rt && (
         <>
-          <span className="inline-block h-2.5 w-px bg-white/25" />
-          <span className="text-white/55">RT</span>
-          <span className="text-white">{r.rt}</span>
+          <span className="inline-block h-2.5 w-px bg-[#171717]/15" />
+          <span className="text-[#737373]">RT</span>
+          <span>{r.rt}</span>
         </>
       )}
     </div>

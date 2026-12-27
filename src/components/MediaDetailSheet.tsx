@@ -51,7 +51,7 @@ export function MediaDetailSheet() {
   return (
     <div
       onClick={() => setSelectedDetailItem(null)}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-2xl sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-3 backdrop-blur-md sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -60,9 +60,9 @@ export function MediaDetailSheet() {
         <button
           type="button"
           onClick={() => setSelectedDetailItem(null)}
-          className="glass-pill absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full text-white"
+          className="glass-pill absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full text-[#171717]"
         >
-          <X className="h-4 w-4" strokeWidth={1.75} />
+          <X className="h-4 w-4" strokeWidth={1.6} />
         </button>
 
         <TrailerPlayer
@@ -81,19 +81,19 @@ export function MediaDetailSheet() {
         <div className="space-y-5 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="mb-2 flex flex-wrap items-center gap-2.5 text-[12px] text-white/60 tabular-nums">
+              <div className="mb-2 flex flex-wrap items-center gap-2.5 text-[12px] text-[#525252] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <span className={`font-semibold ${rating.accentClass}`}>
                     {rating.source}
                   </span>
-                  <span className="font-medium text-white">{rating.score}</span>
+                  <span className="font-medium text-[#171717]">{rating.score}</span>
                 </span>
                 {rating.rt && (
                   <>
                     <MetaDivider />
                     <span className="inline-flex items-center gap-1">
-                      <span className="text-white/50">RT</span>
-                      <span className="font-medium text-white">{rating.rt}</span>
+                      <span className="text-[#737373]">RT</span>
+                      <span className="font-medium text-[#171717]">{rating.rt}</span>
                     </span>
                   </>
                 )}
@@ -105,7 +105,7 @@ export function MediaDetailSheet() {
                   <>
                     <MetaDivider />
                     <span className="flex items-center gap-1">
-                      <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <Tv className="h-3.5 w-3.5" strokeWidth={1.6} />
                       {item.episodeCount} {t.episodes}
                     </span>
                   </>
@@ -113,16 +113,16 @@ export function MediaDetailSheet() {
                   <>
                     <MetaDivider />
                     <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
                       {item.runtimeMinutes} {t.minutes}
                     </span>
                   </>
                 ) : null}
               </div>
-              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h2 className="text-2xl font-medium tracking-tight text-[#171717] sm:text-3xl">
                 {title}
               </h2>
-              {subtitle && <p className="mt-0.5 text-[13px] text-white/45">{subtitle}</p>}
+              {subtitle && <p className="mt-0.5 text-[13px] text-[#737373]">{subtitle}</p>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -131,11 +131,11 @@ export function MediaDetailSheet() {
                 onClick={() => toggleFavorite(item.id)}
                 className={`flex min-w-[96px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isFav
-                    ? "bg-white text-black"
-                    : "glass-pill text-white/80 hover:text-white"
+                    ? "bg-[#171717] text-white"
+                    : "glass-pill text-[#171717]"
                 }`}
               >
-                <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-black" : ""}`} strokeWidth={1.75} />
+                <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-white" : ""}`} strokeWidth={1.6} />
                 {t.favorite}
               </button>
               <button
@@ -143,11 +143,11 @@ export function MediaDetailSheet() {
                 onClick={() => toggleWatchlist(item.id)}
                 className={`flex min-w-[104px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isSaved
-                    ? "bg-white text-black"
-                    : "glass-pill text-white/80 hover:text-white"
+                    ? "bg-[#171717] text-white"
+                    : "glass-pill text-[#171717]"
                 }`}
               >
-                <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-black" : ""}`} strokeWidth={1.75} />
+                <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-white" : ""}`} strokeWidth={1.6} />
                 {isSaved ? t.inWatchlist : t.watchlist}
               </button>
               <button
@@ -155,11 +155,11 @@ export function MediaDetailSheet() {
                 onClick={() => markWatched(item.id)}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isWatched
-                    ? "bg-white/20 text-white"
-                    : "glass-pill text-white/70 hover:text-white"
+                    ? "bg-[#171717]/12 text-[#171717]"
+                    : "glass-pill text-[#525252] hover:text-[#171717]"
                 }`}
               >
-                <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Check className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t.watched}
               </button>
               <button
@@ -168,30 +168,29 @@ export function MediaDetailSheet() {
                   markNotInterested(item.id);
                   setSelectedDetailItem(null);
                 }}
-                className="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white/50 hover:text-white"
+                className="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#737373] hover:text-[#171717]"
                 title={t.notInterested}
               >
-                <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
             </div>
           </div>
 
-          <p className="text-[14px] leading-relaxed text-white/75">{synopsis}</p>
+          <p className="text-[14px] leading-relaxed text-[#525252]">{synopsis}</p>
 
           <div className="flex flex-wrap gap-2">
             {item.genres.map((g) => (
               <span
                 key={g}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/65"
+                className="rounded-full border border-[#171717]/[0.08] bg-[#171717]/[0.03] px-3 py-1 text-[12px] text-[#525252]"
               >
                 {getGenreLabel(g, locale)}
               </span>
             ))}
           </div>
 
-          {/* Streaming Apps — Crisp App Icons */}
-          <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-            <p className="mb-3 text-[11px] font-medium text-white/45">
+          <div className="rounded-2xl border border-[#171717]/[0.08] bg-[#fafafa]/80 p-4">
+            <p className="mb-3 text-[11px] font-medium text-[#737373]">
               {t.watchOn} (TH)
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -203,15 +202,15 @@ export function MediaDetailSheet() {
                   rel="noopener noreferrer"
                   onClick={() => recordOutboundWatch(item.id)}
                   title={p.name}
-                  className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
+                  className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-[#171717]"
                 >
                   <ProviderIcon id={p.id} name={p.name} size="sm" />
                   {p.monetization === "free" && (
-                    <span className="text-[10px] text-white/60">Free</span>
+                    <span className="text-[10px] text-[#4d6b48]">Free</span>
                   )}
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 text-white/50 transition group-hover:text-white"
-                    strokeWidth={1.75}
+                    className="h-3.5 w-3.5 text-[#737373] transition group-hover:text-[#171717]"
+                    strokeWidth={1.6}
                   />
                 </a>
               ))}

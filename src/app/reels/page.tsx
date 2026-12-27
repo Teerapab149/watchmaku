@@ -104,44 +104,44 @@ export default function ReelsPage() {
   }, [playingTrailerIndex, queue, recordSignal]);
 
   return (
-    <div className="relative h-[calc(100dvh-4.75rem)] w-full overflow-hidden bg-[#060608] md:h-[100dvh]">
-      {/* Quiet Desktop Left-Side Film Reel Counter */}
+    <div className="relative h-[calc(100dvh-4.75rem)] w-full overflow-hidden bg-[#fafafa] md:h-[100dvh]">
+      {/* Quiet Desktop Left-Side Film Counter */}
       <div className="pointer-events-none fixed left-8 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-start gap-2 md:flex">
-        <span className="text-[11px] font-medium uppercase tracking-widest text-white/35">
+        <span className="text-[11px] font-medium uppercase tracking-widest text-[#737373]">
           Reel
         </span>
-        <span className="text-sm font-medium text-white/80 tabular-nums">
+        <span className="text-sm font-medium text-[#171717] tabular-nums">
           {String(activeIndex + 1).padStart(2, "0")}
-          <span className="text-white/30">
+          <span className="text-[#737373]">
             {" / "}
             {String(queue.length).padStart(2, "0")}
           </span>
         </span>
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-white/40">
+        <div className="mt-2 flex items-center gap-1.5">
           <span className="keycap">↑</span>
           <span className="keycap">↓</span>
         </div>
       </div>
 
-      {/* Desktop Right-Side Quiet Glass Stepper */}
+      {/* Desktop Right-Side Frosted White Stepper */}
       <div className="fixed right-8 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 md:flex">
         <button
           type="button"
           onClick={() => scrollToSlide(activeIndex - 1)}
           disabled={activeIndex === 0}
           aria-label={t.reels.prevPick}
-          className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white disabled:opacity-25"
+          className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-[#171717] disabled:opacity-30"
         >
-          <ChevronUp className="h-5 w-5" strokeWidth={1.75} />
+          <ChevronUp className="h-5 w-5" strokeWidth={1.6} />
         </button>
         <button
           type="button"
           onClick={() => scrollToSlide(activeIndex + 1)}
           disabled={activeIndex >= queue.length - 1}
           aria-label={t.reels.nextPick}
-          className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white disabled:opacity-25"
+          className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-[#171717] disabled:opacity-30"
         >
-          <ChevronDown className="h-5 w-5" strokeWidth={1.75} />
+          <ChevronDown className="h-5 w-5" strokeWidth={1.6} />
         </button>
       </div>
 
@@ -163,18 +163,18 @@ export default function ReelsPage() {
           return (
             <section
               key={item.id}
-              className="relative flex h-full w-full snap-start items-center justify-center overflow-hidden bg-[#060608]"
+              className="relative flex h-full w-full snap-start items-center justify-center overflow-hidden bg-[#fafafa]"
             >
-              {/* Soft Ambient Cinema Projection Glow */}
+              {/* Soft Sunlit Tint Backdrop */}
               <img
                 src={item.posterUrl}
                 alt=""
                 aria-hidden
-                className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-[0.18] blur-[90px]"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-[0.14] blur-[90px]"
               />
 
-              {/* 9:16 Liquid Glass Reel Frame */}
-              <div className="relative h-full w-full overflow-hidden bg-[#0e0e12] md:mt-16 md:h-[calc(100dvh-6.25rem)] md:max-w-[440px] md:rounded-3xl md:border md:border-white/12 md:shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)]">
+              {/* 9:16 Vertical Gallery Reel Frame */}
+              <div className="relative h-full w-full overflow-hidden bg-[#171717] md:mt-16 md:h-[calc(100dvh-6.25rem)] md:max-w-[440px] md:rounded-3xl md:border md:border-[#171717]/10 md:shadow-[0_24px_64px_-20px_rgba(0,0,0,0.22)]">
                 {isTrailerActive && isCurrent ? (
                   <iframe
                     key={`${item.youtubeTrailerId}-${muted ? "m" : "u"}`}
@@ -198,20 +198,18 @@ export default function ReelsPage() {
                       }}
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
 
-                    {/* Top-Left Trusted Rating Badge (IMDb / MAL) */}
                     <div className="absolute left-4 top-4">
                       <RatingBadge item={item} showRT />
                     </div>
 
-                    {/* Minimal Frosted Play Cue */}
                     {item.youtubeTrailerId && (
-                      <div className="absolute left-1/2 top-[42%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2.5">
-                        <span className="glass-surface flex h-16 w-16 items-center justify-center rounded-full text-white transition duration-300 group-hover:scale-105 group-hover:bg-white group-hover:text-black">
+                      <div className="absolute left-1/2 top-[40%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-white/85 text-[#171717] shadow-lg backdrop-blur-xl transition duration-300 group-hover:scale-105 group-hover:bg-white">
                           <Play className="ml-0.5 h-6 w-6 fill-current" />
                         </span>
-                        <span className="rounded-full border border-white/12 bg-black/50 px-3 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md">
+                        <span className="rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] font-medium text-[#171717] backdrop-blur-md">
                           {t.reels.tapTrailer}
                         </span>
                       </div>
@@ -219,14 +217,14 @@ export default function ReelsPage() {
                   </div>
                 )}
 
-                {/* Minimalist Floating Glass Right-Rail Controls */}
-                <div className="absolute bottom-24 right-3.5 z-20 flex flex-col items-center gap-3.5">
+                {/* Frosted White Floating Right-Rail Controls */}
+                <div className="absolute bottom-44 right-3.5 z-20 flex flex-col items-center gap-2.5">
                   <RailButton
                     active={isFav}
                     label={t.common.favorite}
                     onClick={() => toggleFavorite(item.id)}
                   >
-                    <Heart className={`h-5 w-5 ${isFav ? "fill-black" : ""}`} strokeWidth={1.75} />
+                    <Heart className={`h-4 w-4 ${isFav ? "fill-white" : ""}`} strokeWidth={1.6} />
                   </RailButton>
 
                   <RailButton
@@ -234,7 +232,7 @@ export default function ReelsPage() {
                     label={t.common.watchlist}
                     onClick={() => toggleWatchlist(item.id)}
                   >
-                    <Bookmark className={`h-5 w-5 ${isSaved ? "fill-black" : ""}`} strokeWidth={1.75} />
+                    <Bookmark className={`h-4 w-4 ${isSaved ? "fill-white" : ""}`} strokeWidth={1.6} />
                   </RailButton>
 
                   <RailButton
@@ -245,7 +243,7 @@ export default function ReelsPage() {
                       scrollToSlide(idx + 1);
                     }}
                   >
-                    <Check className="h-5 w-5" strokeWidth={1.75} />
+                    <Check className="h-4 w-4" strokeWidth={1.6} />
                   </RailButton>
 
                   <RailButton
@@ -256,7 +254,7 @@ export default function ReelsPage() {
                       scrollToSlide(idx + 1);
                     }}
                   >
-                    <ThumbsDown className="h-4 w-4" strokeWidth={1.75} />
+                    <ThumbsDown className="h-4 w-4" strokeWidth={1.6} />
                   </RailButton>
 
                   {isTrailerActive && (
@@ -266,66 +264,65 @@ export default function ReelsPage() {
                       onClick={() => setMuted((m) => !m)}
                     >
                       {muted ? (
-                        <VolumeX className="h-4 w-4" strokeWidth={1.75} />
+                        <VolumeX className="h-4 w-4" strokeWidth={1.6} />
                       ) : (
-                        <Volume2 className="h-4 w-4" strokeWidth={1.75} />
+                        <Volume2 className="h-4 w-4" strokeWidth={1.6} />
                       )}
                     </RailButton>
                   )}
                 </div>
 
-                {/* Bottom-Left Editorial Metadata Overlay */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent p-5 pr-20 pt-20">
-                  <div className="pointer-events-auto space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2 text-[12px] text-white/65 tabular-nums">
-                      <span className="font-medium text-white">
+                {/* Translucent White Frosted Glass Caption Card at Bottom */}
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10">
+                  <div className="pointer-events-auto space-y-2 rounded-2xl border border-white/75 bg-white/86 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.16)] backdrop-blur-2xl">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#525252] tabular-nums">
+                      <span className="font-medium text-[#4d6b48]">
                         {scored.matchPercent}% {t.common.match}
                       </span>
-                      <span className="h-3 w-px bg-white/20" />
+                      <MetaDivider />
                       <span>{CATEGORY_LABELS[item.category][locale]}</span>
-                      <span className="h-3 w-px bg-white/20" />
+                      <MetaDivider />
                       <span>{item.releaseYear}</span>
+                      <MetaDivider />
+                      <span>
+                        {item.genres
+                          .slice(0, 2)
+                          .map((g) => getGenreLabel(g, locale))
+                          .join(", ")}
+                      </span>
                     </div>
 
-                    <div>
-                      <h2 className="text-xl font-semibold leading-snug tracking-tight text-white">
-                        {title}
-                      </h2>
-                      <p className="mt-0.5 text-[12px] text-white/60">
-                        {locale === "th" ? scored.reasonTh : scored.reasonEn}
-                      </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-[17px] font-medium text-[#171717]">
+                          {title}
+                        </h2>
+                        <p className="mt-0.5 truncate text-[12px] text-[#525252]">
+                          {locale === "th" ? scored.reasonTh : scored.reasonEn}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {item.providersTH.slice(0, 2).map((p) => (
+                          <a
+                            key={p.id}
+                            href={p.watchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => recordOutboundWatch(item.id)}
+                            title={`${t.common.watchOn} ${p.name}`}
+                            className="glass-pill group inline-flex items-center gap-1 rounded-full py-1 pl-1 pr-2 text-[#171717]"
+                          >
+                            <ProviderIcon id={p.id} name={p.name} size="sm" />
+                            <ArrowUpRight className="h-3 w-3 text-[#737373] group-hover:text-[#171717]" strokeWidth={1.6} />
+                          </a>
+                        ))}
+                      </div>
                     </div>
 
-                    <p className="line-clamp-2 text-[13px] leading-relaxed text-white/70">
+                    <p className="line-clamp-2 text-[12px] leading-relaxed text-[#525252]">
                       {locale === "th" ? item.synopsisTh : item.synopsisEn}
                     </p>
-
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/45">
-                      {item.genres.slice(0, 3).map((g, gi) => (
-                        <React.Fragment key={g}>
-                          {gi > 0 && <MetaDivider className="!h-2.5" />}
-                          <span>{getGenreLabel(g, locale)}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-
-                    {/* Crisp App Icons for Streaming Links */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {item.providersTH.slice(0, 3).map((p) => (
-                        <a
-                          key={p.id}
-                          href={p.watchUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => recordOutboundWatch(item.id)}
-                          title={`${t.common.watchOn} ${p.name}`}
-                          className="glass-pill group inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
-                        >
-                          <ProviderIcon id={p.id} name={p.name} size="sm" />
-                          <ArrowUpRight className="h-3.5 w-3.5 text-white/60 transition group-hover:text-white" strokeWidth={1.75} />
-                        </a>
-                      ))}
-                    </div>
                   </div>
                 </div>
               </div>
@@ -355,20 +352,14 @@ function RailButton({
         e.stopPropagation();
         onClick();
       }}
-      className="flex flex-col items-center gap-1"
+      title={label}
+      className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-xl transition active:scale-90 ${
+        active
+          ? "border-[#171717] bg-[#171717] text-white shadow-md"
+          : "border-white/75 bg-white/85 text-[#171717] shadow-sm hover:bg-white"
+      }`}
     >
-      <span
-        className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-xl transition active:scale-90 ${
-          active
-            ? "bg-white text-black shadow-lg"
-            : "border border-white/15 bg-black/45 text-white hover:bg-black/70"
-        }`}
-      >
-        {children}
-      </span>
-      <span className="max-w-[58px] truncate text-[10px] font-medium text-white/75">
-        {label}
-      </span>
+      {children}
     </button>
   );
 }

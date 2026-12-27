@@ -27,19 +27,19 @@ export function FeedbackToast() {
           <img
             src={pendingFeedbackItem.posterUrl}
             alt={title}
-            className="h-12 w-9 rounded-lg border border-white/10 object-cover"
+            className="h-12 w-9 rounded-lg border border-[#171717]/10 object-cover"
           />
           <div>
-            <p className="text-[11px] font-medium text-white/50">{t.promptTitle}</p>
-            <p className="line-clamp-1 text-[13px] font-medium text-white">{title}</p>
+            <p className="text-[11px] font-medium text-[#737373]">{t.promptTitle}</p>
+            <p className="line-clamp-1 text-[13px] font-medium text-[#171717]">{title}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={dismissFeedbackPrompt}
-          className="rounded-full p-1 text-white/45 hover:bg-white/10 hover:text-white"
+          className="rounded-full p-1 text-[#737373] hover:bg-[#171717]/[0.06] hover:text-[#171717]"
         >
-          <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <X className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
       </div>
 
@@ -52,7 +52,7 @@ export function FeedbackToast() {
           }}
           className="glass-btn-primary flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium"
         >
-          <Heart className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <Heart className="h-3.5 w-3.5" strokeWidth={1.6} />
           Favorite
         </button>
         <button
@@ -61,9 +61,9 @@ export function FeedbackToast() {
             markWatched(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-white"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#171717]"
         >
-          <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.6} />
           Like
         </button>
         <button
@@ -72,9 +72,9 @@ export function FeedbackToast() {
             markNotInterested(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-white/55 hover:text-white"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#737373] hover:text-[#171717]"
         >
-          <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.6} />
           Pass
         </button>
       </div>
