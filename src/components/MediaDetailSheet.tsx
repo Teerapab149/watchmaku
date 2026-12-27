@@ -6,6 +6,7 @@ import {
   Heart,
   Bookmark,
   Check,
+  ThumbsUp,
   ThumbsDown,
   ArrowUpRight,
   Clock,
@@ -29,6 +30,7 @@ export function MediaDetailSheet() {
     interactions,
     selectedDetailItem,
     setSelectedDetailItem,
+    toggleLike,
     toggleFavorite,
     toggleWatchlist,
     markWatched,
@@ -80,9 +82,11 @@ export function MediaDetailSheet() {
   const locale = profile.locale;
   const t = UI_TEXT[locale].common;
   const inter = interactions[item.id];
+  const isLiked = Boolean(inter?.isLiked);
   const isFav = Boolean(inter?.isFavorite);
   const isSaved = inter?.status === "watchlist";
   const isWatched = inter?.status === "watched";
+  const isDisliked = inter?.status === "not_interested";
   const rating = getPrimaryRating(item);
 
   const title = locale === "th" ? item.titleTh : item.titleEn;
@@ -182,6 +186,18 @@ export function MediaDetailSheet() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => toggleLike(item.id)}
+                className={`flex min-w-[88px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
+                  isLiked
+                    ? "bg-[#8fa689] text-[#0a0a09]"
+                    : "glass-pill text-[#f2efe9]"
+                }`}
+              >
+                <ThumbsUp className={`h-3.5 w-3.5 ${isLiked ? "fill-[#0a0a09]" : ""}`} strokeWidth={1.6} />
+                {locale === "th" ? "ชอบ" : "Like"}
+              </button>
+              <button
+                type="button"
                 onClick={() => toggleFavorite(item.id)}
                 className={`flex min-w-[96px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isFav
@@ -220,10 +236,14 @@ export function MediaDetailSheet() {
                 type="button"
                 onClick={() => {
                   markNotInterested(item.id);
-                  setSelectedDetailItem(null);
+                  if (!isDisliked) setSelectedDetailItem(null);
                 }}
-                className="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#a39e93] hover:text-[#f2efe9]"
-                title={t.notInterested}
+                className={`glass-pill flex h-8 w-8 items-center justify-center rounded-full transition ${
+                  isDisliked
+                    ? "bg-[#f2efe9]/20 text-[#f2efe9]"
+                    : "text-[#a39e93] hover:text-[#f2efe9]"
+                }`}
+                title={isDisliked ? (locale === "th" ? "ยกเลิกไม่ชอบ" : "Undo dislike") : t.notInterested}
               >
                 <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
@@ -231,6 +251,27 @@ export function MediaDetailSheet() {
           </div>
 
           <p className="text-[14px] leading-relaxed text-[#f2efe9]/75">{synopsis}</p>
+
+          {(item.directors?.length || item.cast?.length) ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[#a39e93]">
+              {item.directors && item.directors.length > 0 && (
+                <span>
+                  <span className="text-[#f2efe9]/50">
+                    {locale === "th" ? "ผู้กำกับ/สตูดิโอ: " : "Director / Studio: "}
+                  </span>
+                  <span className="text-[#f2efe9]/85">{item.directors.join(", ")}</span>
+                </span>
+              )}
+              {item.cast && item.cast.length > 0 && (
+                <span>
+                  <span className="text-[#f2efe9]/50">
+                    {locale === "th" ? "นักแสดงนำ: " : "Cast: "}
+                  </span>
+                  <span className="text-[#f2efe9]/85">{item.cast.slice(0, 3).join(", ")}</span>
+                </span>
+              )}
+            </div>
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
             {item.genres.map((g) => (

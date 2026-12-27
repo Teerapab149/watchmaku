@@ -15,7 +15,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
-import { scoreCatalogItems } from "@/lib/recommender";
+import { injectExplorationPicks, scoreCatalogItems } from "@/lib/recommender";
 import { PosterCard } from "@/components/PosterCard";
 import { SlidingTabs } from "@/components/SlidingTabs";
 import {
@@ -87,7 +87,8 @@ export default function HomePage() {
       (item) => interactions[item.id]?.status !== "not_interested"
     );
     const scored = scoreCatalogItems(visible, tasteProfile, profile, recentSpinIds, 0);
-    return interleaveByCategory(scored, (s) => s.item.category);
+    const withExploration = injectExplorationPicks(scored, tasteProfile);
+    return interleaveByCategory(withExploration, (s) => s.item.category);
   }, [catalog, interactions, tasteProfile, profile, recentSpinIds]);
 
   const heroCandidates = useMemo(() => rankedForYou.slice(0, 4), [rankedForYou]);

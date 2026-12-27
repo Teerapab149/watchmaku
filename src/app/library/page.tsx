@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Download,
   Loader2,
+  ThumbsDown,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { PosterCard } from "@/components/PosterCard";
@@ -18,7 +19,7 @@ import { SlidingTabs } from "@/components/SlidingTabs";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { STREAMING_CATALOG, UI_TEXT, getGenreLabel } from "@/lib/i18n";
 
-type Tab = "favorites" | "watchlist" | "watched" | "taste";
+type Tab = "favorites" | "watchlist" | "watched" | "disliked" | "taste";
 
 export default function LibraryPage() {
   const {
@@ -31,6 +32,7 @@ export default function LibraryPage() {
     setShowAuthModal,
     toggleSubscription,
     toggleFavorite,
+    undoNotInterested,
     addDynamicMediaItem,
     signOutDemo,
   } = useKinora();
@@ -97,6 +99,11 @@ export default function LibraryPage() {
 
   const watchedItems = useMemo(
     () => catalog.filter((item) => interactions[item.id]?.status === "watched"),
+    [catalog, interactions]
+  );
+
+  const dislikedItems = useMemo(
+    () => catalog.filter((item) => interactions[item.id]?.status === "not_interested"),
     [catalog, interactions]
   );
 
@@ -187,6 +194,12 @@ export default function LibraryPage() {
               icon: <Check className="h-3.5 w-3.5" strokeWidth={1.6} />,
             },
             {
+              id: "disliked",
+              label: locale === "th" ? "ไม่สนใจ" : "Disliked",
+              count: dislikedItems.length,
+              icon: <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.6} />,
+            },
+            {
               id: "taste",
               label: t.library.tabTaste,
               count: signals.length,
@@ -206,6 +219,45 @@ export default function LibraryPage() {
         )}
         {tab === "watched" && (
           <MediaGrid items={watchedItems} emptyText={t.library.emptyWatched} />
+        )}
+        {tab === "disliked" && (
+          dislikedItems.length === 0 ? (
+            <div className="glass-surface rounded-3xl px-6 py-16 text-center text-[13px] text-[#a39e93]">
+              {locale === "th"
+                ? "ยังไม่มีเรื่องที่กดไม่สนใจ"
+                : "No disliked titles yet."}
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {dislikedItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="glass-surface flex items-center justify-between gap-3 rounded-2xl p-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={item.posterUrl}
+                      alt={item.titleEn}
+                      className="h-14 w-10 shrink-0 rounded-lg object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-[#f2efe9]">
+                        {locale === "th" ? item.titleTh : item.titleEn}
+                      </p>
+                      <p className="text-[11px] text-[#a39e93]">{item.releaseYear}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => undoNotInterested(item.id)}
+                    className="glass-pill shrink-0 rounded-full px-3 py-1.5 text-[11px] font-medium text-[#f2efe9]"
+                  >
+                    {locale === "th" ? "ยกเลิกไม่ชอบ" : "Restore"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )
         )}
 
         {tab === "taste" && (

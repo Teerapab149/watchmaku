@@ -49,9 +49,13 @@ export default function SpinPage() {
     tasteProfile,
     recentSpinIds,
     toggleFavorite,
+    toggleLike,
     toggleWatchlist,
     markWatched,
     markNotInterested,
+    undoNotInterested,
+    lastDislikedItem,
+    dismissUndoDislike,
     recordSignal,
     recordOutboundWatch,
     recordSpin,
@@ -65,6 +69,7 @@ export default function SpinPage() {
   const [useMyApps, setUseMyApps] = useState(false);
   const [currentPick, setCurrentPick] = useState<ScoredMedia | null>(null);
   const [spinNonce, setSpinNonce] = useState(0);
+  const [spinCount, setSpinCount] = useState(0);
   const [isShuffling, setIsShuffling] = useState(false);
   const [muted, setMuted] = useState(false);
   const pickShownAtRef = useRef<number>(Date.now());
@@ -116,20 +121,27 @@ export default function SpinPage() {
       if (flash1) setCurrentPick(flash1);
 
       setTimeout(() => {
-        const chosen = surprise
-          ? poolWithoutCurrent[Math.floor(Math.random() * poolWithoutCurrent.length)] ?? null
-          : pickWeightedRandom(poolWithoutCurrent);
+        const nextCount = spinCount + 1;
+        // Every 4th spin in For You mode gently surfaces an acclaimed exploration pick
+        const shouldExplore =
+          surprise || (mode === "foryou" && !tasteProfile.isColdStart && nextCount % 4 === 0);
+
+        const chosen = pickWeightedRandom(candidatePool, {
+          lastSpunId: currentPick?.item.id,
+          forceExploration: shouldExplore,
+        });
 
         if (chosen) {
           setCurrentPick(chosen);
           setSpinNonce((n) => n + 1);
+          setSpinCount(nextCount);
           recordSpin(chosen.item.id);
           pickShownAtRef.current = Date.now();
         }
         setIsShuffling(false);
       }, 170);
     },
-    [candidatePool, currentPick, isShuffling, recordSignal, recordSpin]
+    [candidatePool, currentPick, isShuffling, mode, spinCount, tasteProfile.isColdStart, recordSignal, recordSpin]
   );
 
   useEffect(() => {
@@ -334,19 +346,46 @@ export default function SpinPage() {
                     {t.spin.yearLabel}
                   </p>
                   <select
-                    value={filters.yearMin ?? ""}
-                    onChange={(e) =>
+                    value={
+                      filters.yearMin === 2020
+                        ? "2020s"
+                        : filters.yearMin === 2010 && filters.yearMax === 2019
+                          ? "2010s"
+                          : filters.yearMin === 2000 && filters.yearMax === 2009
+                            ? "2000s"
+                            : filters.yearMax === 1999
+                              ? "classic"
+                              : ""
+                    }
+                    onChange={(e) => {
+                      const v = e.target.value;
                       setFilters((prev) => ({
                         ...prev,
-                        yearMin: e.target.value ? Number(e.target.value) : undefined,
-                      }))
-                    }
+                        yearMin:
+                          v === "2020s"
+                            ? 2020
+                            : v === "2010s"
+                              ? 2010
+                              : v === "2000s"
+                                ? 2000
+                                : undefined,
+                        yearMax:
+                          v === "2010s"
+                            ? 2019
+                            : v === "2000s"
+                              ? 2009
+                              : v === "classic"
+                                ? 1999
+                                : undefined,
+                      }));
+                    }}
                     className="w-full rounded-xl border border-[#f2efe9]/12 bg-[#141412] px-2.5 py-2 text-xs text-[#f2efe9] outline-none"
                   >
                     <option value="">{t.common.all}</option>
-                    <option value="2022">2022+</option>
-                    <option value="2015">2015+</option>
-                    <option value="2010">2010+</option>
+                    <option value="2020s">2020s (2020+)</option>
+                    <option value="2010s">2010s (2010–2019)</option>
+                    <option value="2000s">2000s (2000–2009)</option>
+                    <option value="classic">Classic (&lt;2000)</option>
                   </select>
                 </div>
                 <div>
@@ -460,6 +499,33 @@ export default function SpinPage() {
           </div>
         )}
 
+        {/* Undo Dislike Reversible Banner */}
+        {lastDislikedItem && (
+          <div className="glass-surface mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-[12px] animate-fade-up">
+            <span className="text-[#a39e93]">
+              {locale === "th"
+                ? `ซ่อน "${lastDislikedItem.titleTh}" จากการสุ่มแล้ว`
+                : `Hidden "${lastDislikedItem.titleEn}" from spins`}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => undoNotInterested(lastDislikedItem.id)}
+                className="rounded-full bg-[#f2efe9] px-3 py-1 text-[11px] font-medium text-[#0a0a09]"
+              >
+                {locale === "th" ? "ยกเลิก" : "Undo"}
+              </button>
+              <button
+                type="button"
+                onClick={dismissUndoDislike}
+                className="text-[#a39e93] hover:text-[#f2efe9]"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Full-Width Spotlight Glass Stage */}
         <div className="mt-6">
           {!item ? (
@@ -556,6 +622,27 @@ export default function SpinPage() {
                       {locale === "th" ? item.synopsisTh : item.synopsisEn}
                     </p>
 
+                    {(item.directors?.length || item.cast?.length) && (
+                      <div className="space-y-1 text-[12px] text-[#a39e93]">
+                        {item.directors && item.directors.length > 0 && (
+                          <p className="truncate">
+                            <span className="text-[#f2efe9]/50">
+                              {locale === "th" ? "ผู้กำกับ/สตูดิโอ: " : "Director: "}
+                            </span>
+                            {item.directors.join(", ")}
+                          </p>
+                        )}
+                        {item.cast && item.cast.length > 0 && (
+                          <p className="truncate">
+                            <span className="text-[#f2efe9]/50">
+                              {locale === "th" ? "นักแสดง: " : "Cast: "}
+                            </span>
+                            {item.cast.slice(0, 3).join(", ")}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="pt-1">
                       <p className="mb-2.5 text-[11px] font-medium text-[#a39e93]">
                         {t.common.watchOn}
@@ -606,15 +693,18 @@ export default function SpinPage() {
                     <div className="grid grid-cols-4 gap-2">
                       <button
                         type="button"
-                        onClick={() => toggleFavorite(item.id)}
+                        onClick={() => {
+                          toggleFavorite(item.id);
+                          if (!isFav) toggleLike(item.id);
+                        }}
                         title={`${t.common.favorite} (F)`}
                         className={`flex items-center justify-center rounded-xl py-2.5 transition ${
-                          isFav
+                          isFav || inter?.isLiked
                             ? "bg-[#f2efe9] text-[#0a0a09]"
                             : "glass-pill text-[#a39e93] hover:text-[#f2efe9]"
                         }`}
                       >
-                        <Heart className={`h-4 w-4 ${isFav ? "fill-[#0a0a09]" : ""}`} strokeWidth={1.6} />
+                        <Heart className={`h-4 w-4 ${isFav || inter?.isLiked ? "fill-[#0a0a09]" : ""}`} strokeWidth={1.6} />
                       </button>
                       <button
                         type="button"

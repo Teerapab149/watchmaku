@@ -34,6 +34,8 @@ export interface MediaItem {
   malScore?: number; // Trusted MyAnimeList score (anime)
   ratingVotes: number;
   genres: string[];
+  directors?: string[]; // Directors or Anime Studios
+  cast?: string[]; // Lead Actors or Lead Voice Cast
   tags: string[];
   moods: string[];
   posterUrl: string;
@@ -96,6 +98,7 @@ export interface ScoredMedia {
   matchPercent: number;
   reasonTh: string;
   reasonEn: string;
+  isExploration?: boolean;
 }
 
 export interface UserProfile {

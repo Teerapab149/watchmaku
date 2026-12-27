@@ -211,11 +211,13 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
         let synopsisEn = r.overview || "";
         let imdbScore: number | undefined = undefined;
         let rottenTomatoes: number | undefined = undefined;
+        let directors: string[] = [];
+        let cast: string[] = [];
         const providersTH: StreamingProvider[] = [];
 
         try {
           const detailRes = await fetch(
-            `https://api.themoviedb.org/3/${r.media_type}/${r.id}?api_key=${apiKey}&append_to_response=videos,watch/providers,external_ids`,
+            `https://api.themoviedb.org/3/${r.media_type}/${r.id}?api_key=${apiKey}&append_to_response=videos,watch/providers,external_ids,credits`,
             { next: { revalidate: 3600 } }
           );
           if (detailRes.ok) {
@@ -223,6 +225,23 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
             if (detail.overview) synopsisEn = detail.overview;
             if (isMovie && detail.runtime) runtimeMinutes = detail.runtime;
             if (!isMovie && detail.number_of_episodes) episodeCount = detail.number_of_episodes;
+
+            // Extract directors & top lead cast from TMDB credits
+            const crew: any[] = detail?.credits?.crew ?? [];
+            const castArr: any[] = detail?.credits?.cast ?? [];
+            directors = Array.from(
+              new Set(
+                crew
+                  .filter((c) => c.job === "Director" || c.job === "Executive Producer")
+                  .slice(0, 2)
+                  .map((c) => c.name)
+                  .filter(Boolean)
+              )
+            );
+            cast = castArr
+              .slice(0, 4)
+              .map((c) => c.name)
+              .filter(Boolean);
 
             // Optional OMDb enrichment for authentic IMDb & Rotten Tomatoes scores
             const omdbKey = process.env.OMDB_API_KEY;
@@ -331,6 +350,8 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
           rottenTomatoes,
           ratingVotes: r.vote_count || 1000,
           genres,
+          directors: directors.length > 0 ? directors : undefined,
+          cast: cast.length > 0 ? cast : undefined,
           tags: ["trending", "tmdb-live"],
           moods: genres.includes("Action")
             ? ["adrenaline"]

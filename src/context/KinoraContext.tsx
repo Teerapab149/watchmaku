@@ -78,9 +78,13 @@ interface KinoraContextValue {
   skipOnboarding: () => void;
   toggleSubscription: (providerId: string) => void;
   toggleFavorite: (mediaId: string) => void;
+  toggleLike: (mediaId: string) => void;
   toggleWatchlist: (mediaId: string) => void;
   markWatched: (mediaId: string) => void;
   markNotInterested: (mediaId: string) => void;
+  undoNotInterested: (mediaId: string) => void;
+  lastDislikedItem: MediaItem | null;
+  dismissUndoDislike: () => void;
   recordSignal: (mediaId: string, eventType: SignalEventType) => void;
   recordOutboundWatch: (mediaId: string) => void;
   recordSpin: (mediaId: string) => void;
@@ -109,6 +113,7 @@ export function KinoraProvider({ children }: { children: React.ReactNode }) {
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedDetailItem, setSelectedDetailItem] = useState<MediaItem | null>(null);
   const [pendingFeedbackMediaId, setPendingFeedbackMediaId] = useState<string | null>(null);
+  const [lastDislikedId, setLastDislikedId] = useState<string | null>(null);
 
   const supabase = useMemo(() => getSupabaseClient(), []);
   const supabaseEnabled = Boolean(supabase);
@@ -359,6 +364,23 @@ export function KinoraProvider({ children }: { children: React.ReactNode }) {
     [interactions, updateInteraction, recordSignal, maybePromptGuestLogin]
   );
 
+  const toggleLike = useCallback(
+    (mediaId: string) => {
+      const current = interactions[mediaId];
+      const nextLiked = !current?.isLiked;
+      updateInteraction(mediaId, (prev) => ({
+        ...prev,
+        isLiked: nextLiked,
+        isFavorite: nextLiked ? prev.isFavorite : false,
+        status: nextLiked && prev.status === "not_interested" ? "unseen" : prev.status,
+      }));
+      if (nextLiked) {
+        recordSignal(mediaId, "LIKE");
+      }
+    },
+    [interactions, updateInteraction, recordSignal]
+  );
+
   const toggleWatchlist = useCallback(
     (mediaId: string) => {
       const current = interactions[mediaId];
@@ -382,22 +404,39 @@ export function KinoraProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         status: prev.status === "watched" ? "unseen" : "watched",
       }));
-      recordSignal(mediaId, "LIKE");
     },
-    [updateInteraction, recordSignal]
+    [updateInteraction]
   );
 
   const markNotInterested = useCallback(
     (mediaId: string) => {
+      const current = interactions[mediaId];
+      const isAlreadyDisliked = current?.status === "not_interested";
       updateInteraction(mediaId, (prev) => ({
         ...prev,
-        status: "not_interested",
-        isFavorite: false,
-        isLiked: false,
+        status: isAlreadyDisliked ? "unseen" : "not_interested",
+        isFavorite: isAlreadyDisliked ? prev.isFavorite : false,
+        isLiked: isAlreadyDisliked ? prev.isLiked : false,
       }));
-      recordSignal(mediaId, "NOT_INTERESTED");
+      if (!isAlreadyDisliked) {
+        recordSignal(mediaId, "NOT_INTERESTED");
+        setLastDislikedId(mediaId);
+      } else if (lastDislikedId === mediaId) {
+        setLastDislikedId(null);
+      }
     },
-    [updateInteraction, recordSignal]
+    [interactions, updateInteraction, recordSignal, lastDislikedId]
+  );
+
+  const undoNotInterested = useCallback(
+    (mediaId: string) => {
+      updateInteraction(mediaId, (prev) => ({
+        ...prev,
+        status: "unseen",
+      }));
+      setLastDislikedId(null);
+    },
+    [updateInteraction]
   );
 
   const recordOutboundWatch = useCallback(
@@ -562,6 +601,15 @@ export function KinoraProvider({ children }: { children: React.ReactNode }) {
     setPendingFeedbackMediaId(null);
   }, []);
 
+  const lastDislikedItem = useMemo(
+    () => catalog.find((m) => m.id === lastDislikedId) ?? null,
+    [catalog, lastDislikedId]
+  );
+
+  const dismissUndoDislike = useCallback(() => {
+    setLastDislikedId(null);
+  }, []);
+
   return (
     <KinoraContext.Provider
       value={{
@@ -588,9 +636,13 @@ export function KinoraProvider({ children }: { children: React.ReactNode }) {
         skipOnboarding,
         toggleSubscription,
         toggleFavorite,
+        toggleLike,
         toggleWatchlist,
         markWatched,
         markNotInterested,
+        undoNotInterested,
+        lastDislikedItem,
+        dismissUndoDislike,
         recordSignal,
         recordOutboundWatch,
         recordSpin,
