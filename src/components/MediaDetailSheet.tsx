@@ -8,12 +8,13 @@ import {
   Check,
   ThumbsDown,
   ArrowUpRight,
-  Star,
   Clock,
   Tv,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { TrailerPlayer } from "@/components/TrailerPlayer";
+import { ProviderIcon } from "@/components/ProviderIcon";
+import { MetaDivider, getPrimaryRating } from "@/components/RatingBadge";
 import { CATEGORY_LABELS, getGenreLabel, UI_TEXT } from "@/lib/i18n";
 
 export function MediaDetailSheet() {
@@ -41,6 +42,7 @@ export function MediaDetailSheet() {
   const isFav = Boolean(inter?.isFavorite);
   const isSaved = inter?.status === "watchlist";
   const isWatched = inter?.status === "watched";
+  const rating = getPrimaryRating(item);
 
   const title = locale === "th" ? item.titleTh : item.titleEn;
   const subtitle = locale === "th" && item.titleTh !== item.titleEn ? item.titleEn : "";
@@ -80,14 +82,28 @@ export function MediaDetailSheet() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2.5 text-[12px] text-white/60 tabular-nums">
-                <span className="font-medium text-white">
-                  {CATEGORY_LABELS[item.category][locale]}
+                <span className="inline-flex items-center gap-1">
+                  <span className={`font-semibold ${rating.accentClass}`}>
+                    {rating.source}
+                  </span>
+                  <span className="font-medium text-white">{rating.score}</span>
                 </span>
-                <span className="h-3 w-px bg-white/20" />
+                {rating.rt && (
+                  <>
+                    <MetaDivider />
+                    <span className="inline-flex items-center gap-1">
+                      <span className="text-white/50">RT</span>
+                      <span className="font-medium text-white">{rating.rt}</span>
+                    </span>
+                  </>
+                )}
+                <MetaDivider />
+                <span>{CATEGORY_LABELS[item.category][locale]}</span>
+                <MetaDivider />
                 <span>{item.releaseYear}</span>
                 {item.episodeCount ? (
                   <>
-                    <span className="h-3 w-px bg-white/20" />
+                    <MetaDivider />
                     <span className="flex items-center gap-1">
                       <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
                       {item.episodeCount} {t.episodes}
@@ -95,18 +111,13 @@ export function MediaDetailSheet() {
                   </>
                 ) : item.runtimeMinutes ? (
                   <>
-                    <span className="h-3 w-px bg-white/20" />
+                    <MetaDivider />
                     <span className="flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
                       {item.runtimeMinutes} {t.minutes}
                     </span>
                   </>
                 ) : null}
-                <span className="h-3 w-px bg-white/20" />
-                <span className="flex items-center gap-1 font-medium text-white">
-                  <Star className="h-3 w-3 fill-[#F5B942] text-[#F5B942]" />
-                  {item.ratingScore.toFixed(1)}
-                </span>
               </div>
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 {title}
@@ -118,7 +129,7 @@ export function MediaDetailSheet() {
               <button
                 type="button"
                 onClick={() => toggleFavorite(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition ${
+                className={`flex min-w-[96px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isFav
                     ? "bg-white text-black"
                     : "glass-pill text-white/80 hover:text-white"
@@ -130,7 +141,7 @@ export function MediaDetailSheet() {
               <button
                 type="button"
                 onClick={() => toggleWatchlist(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition ${
+                className={`flex min-w-[104px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isSaved
                     ? "bg-white text-black"
                     : "glass-pill text-white/80 hover:text-white"
@@ -178,11 +189,12 @@ export function MediaDetailSheet() {
             ))}
           </div>
 
+          {/* Streaming Apps — Crisp App Icons */}
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
             <p className="mb-3 text-[11px] font-medium text-white/45">
-              {t.watchOn} (Thailand)
+              {t.watchOn} (TH)
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               {item.providersTH.map((p) => (
                 <a
                   key={p.id}
@@ -190,17 +202,17 @@ export function MediaDetailSheet() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => recordOutboundWatch(item.id)}
-                  className="glass-pill flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-white"
+                  title={p.name}
+                  className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: p.color }}
-                  />
-                  <span>{p.name}</span>
+                  <ProviderIcon id={p.id} name={p.name} size="sm" />
                   {p.monetization === "free" && (
-                    <span className="text-[10px] text-white/55">Free</span>
+                    <span className="text-[10px] text-white/60">Free</span>
                   )}
-                  <ArrowUpRight className="h-3.5 w-3.5 text-white/55" strokeWidth={1.75} />
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-white/50 transition group-hover:text-white"
+                    strokeWidth={1.75}
+                  />
                 </a>
               ))}
             </div>

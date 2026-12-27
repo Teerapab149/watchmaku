@@ -1,8 +1,18 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, X, ChevronRight, ChevronLeft } from "lucide-react";
+import {
+  Check,
+  X,
+  ChevronRight,
+  ChevronLeft,
+  Shuffle,
+  Search,
+} from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
+import { ProviderIcon } from "@/components/ProviderIcon";
+import { SlidingTabs } from "@/components/SlidingTabs";
+import { RatingBadge } from "@/components/RatingBadge";
 import {
   CATEGORY_LABELS,
   GENRE_LABELS,
@@ -34,14 +44,57 @@ export function OnboardingModal() {
   );
   const [seedFavs, setSeedFavs] = useState<string[]>(profile.seedFavoriteIds);
 
+  // Step 3: Category-by-Category Sub-step + Shuffle + Search
+  const activeStep3Categories: MediaCategory[] =
+    categories.length > 0 ? categories : ["movie", "series", "anime"];
+  const [subCatIndex, setSubCatIndex] = useState(0);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const currentSubCat: MediaCategory =
+    activeStep3Categories[Math.min(subCatIndex, activeStep3Categories.length - 1)] ??
+    "movie";
+
+  const countByCategory = useMemo(() => {
+    const map: Record<MediaCategory, number> = { movie: 0, series: 0, anime: 0 };
+    const catLookup = new Map(catalog.map((m) => [m.id, m.category]));
+    for (const id of seedFavs) {
+      const c = catLookup.get(id);
+      if (c) map[c] += 1;
+    }
+    return map;
+  }, [catalog, seedFavs]);
+
   const candidatePosters = useMemo(() => {
-    const filtered = catalog.filter(
-      (item) =>
-        (categories.length === 0 || categories.includes(item.category)) &&
-        (genres.length === 0 || item.genres.some((g) => genres.includes(g)))
-    );
-    return (filtered.length >= 8 ? filtered : catalog).slice(0, 12);
-  }, [catalog, categories, genres]);
+    const q = searchQuery.trim().toLowerCase();
+    const inCat = catalog.filter((item) => item.category === currentSubCat);
+    const searched = q
+      ? inCat.filter(
+          (m) =>
+            m.titleTh.toLowerCase().includes(q) ||
+            m.titleEn.toLowerCase().includes(q) ||
+            m.genres.some((g) => g.toLowerCase().includes(q))
+        )
+      : inCat;
+
+    // Deterministic rotate/shuffle based on shuffleSeed so selected posters stay sticky
+    const list = [...searched];
+    if (!q && shuffleSeed > 0 && list.length > 1) {
+      const shift = (shuffleSeed * 5) % list.length;
+      const rotated = [...list.slice(shift), ...list.slice(0, shift)];
+      return rotated.slice(0, 12);
+    }
+
+    // Prioritize items matching chosen genres on initial view
+    if (!q && genres.length > 0) {
+      list.sort((a, b) => {
+        const aMatch = a.genres.filter((g) => genres.includes(g)).length;
+        const bMatch = b.genres.filter((g) => genres.includes(g)).length;
+        return bMatch - aMatch;
+      });
+    }
+    return list.slice(0, 12);
+  }, [catalog, currentSubCat, genres, shuffleSeed, searchQuery]);
 
   if (!showOnboarding) return null;
 
@@ -69,9 +122,36 @@ export function OnboardingModal() {
     );
   };
 
+  const isLastSubCat = subCatIndex >= activeStep3Categories.length - 1;
+  const nextSubCat = !isLastSubCat ? activeStep3Categories[subCatIndex + 1] : null;
+
+  const handleStep3Next = () => {
+    if (!isLastSubCat) {
+      setSubCatIndex((i) => i + 1);
+      setSearchQuery("");
+      setShuffleSeed(0);
+    } else {
+      completeOnboarding({
+        categories: activeStep3Categories,
+        genres,
+        providerIds,
+        seedFavoriteIds: seedFavs,
+      });
+    }
+  };
+
+  const handleStep3Back = () => {
+    if (subCatIndex > 0) {
+      setSubCatIndex((i) => i - 1);
+      setSearchQuery("");
+    } else {
+      setStep(2);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-2xl">
-      <div className="glass-panel relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl animate-fade-up">
+      <div className="glass-panel relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl animate-fade-up">
         {/* Top Bar */}
         <div className="flex items-center justify-between border-b border-white/8 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -99,7 +179,12 @@ export function OnboardingModal() {
         <div className="h-0.5 w-full bg-white/6">
           <div
             className="h-full bg-white transition-all duration-300"
-            style={{ width: `${(step / 3) * 100}%` }}
+            style={{
+              width:
+                step < 3
+                  ? `${(step / 3) * 100}%`
+                  : `${((2 + (subCatIndex + 1) / activeStep3Categories.length) / 3) * 100}%`,
+            }}
           />
         </div>
 
@@ -137,7 +222,7 @@ export function OnboardingModal() {
                 <p className="mb-3 text-[12px] font-medium text-white/45">
                   {UI_TEXT[locale].spin.appsLabel}
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {STREAMING_CATALOG.map((app) => {
                     const active = providerIds.includes(app.id);
                     return (
@@ -145,17 +230,18 @@ export function OnboardingModal() {
                         key={app.id}
                         type="button"
                         onClick={() => toggleProvider(app.id)}
-                        className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-medium transition ${
+                        title={app.name}
+                        className={`relative flex items-center gap-2 rounded-2xl border p-1.5 pr-3 transition ${
                           active
-                            ? "border-white/30 bg-white text-black"
-                            : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/20 hover:text-white"
+                            ? "border-white/40 bg-white/16 text-white"
+                            : "border-white/10 bg-white/[0.03] text-white/55 opacity-65 hover:opacity-100"
                         }`}
                       >
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: app.color }}
-                        />
-                        {app.name}
+                        <ProviderIcon id={app.id} name={app.name} size="sm" />
+                        <span className="text-[12px] font-medium">{app.name}</span>
+                        {active && (
+                          <Check className="h-3.5 w-3.5 text-white" strokeWidth={2.25} />
+                        )}
                       </button>
                     );
                   })}
@@ -194,16 +280,78 @@ export function OnboardingModal() {
 
           {step === 3 && (
             <div className="space-y-4 animate-fade-up">
-              <div className="flex items-end justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-semibold text-white">{t.s3Title}</h2>
-                  <p className="mt-1 text-[13px] text-white/50">{t.s3Sub}</p>
+                  <h2 className="text-lg font-semibold text-white">
+                    {locale === "th"
+                      ? `เลือก${CATEGORY_LABELS[currentSubCat].th}ที่ชอบ (แนะนำ 3 เรื่อง)`
+                      : `Pick ${CATEGORY_LABELS[currentSubCat].en} you love (3 recommended)`}
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-white/50">
+                    {locale === "th"
+                      ? "ไม่เจอเรื่องที่เคยดู? กดสุ่มชุดใหม่หรือค้นหาชื่อเรื่องได้เลย"
+                      : "Don't see a favorite? Shuffle a fresh batch or search below."}
+                  </p>
                 </div>
-                <span className="shrink-0 text-[12px] font-medium text-white/70 tabular-nums">
+
+                <span className="rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[12px] font-medium text-white tabular-nums">
                   {t.selectedCount}: {seedFavs.length}
                 </span>
               </div>
 
+              {/* Category Sub-Step Magnetic Sliding Tabs */}
+              {activeStep3Categories.length > 1 && (
+                <div className="overflow-x-auto no-scrollbar">
+                  <SlidingTabs
+                    layoutId="onboarding-subcat-tabs"
+                    activeId={currentSubCat}
+                    onChange={(cat) => {
+                      const idx = activeStep3Categories.indexOf(cat);
+                      if (idx >= 0) {
+                        setSubCatIndex(idx);
+                        setSearchQuery("");
+                      }
+                    }}
+                    itemMinWidthClass="min-w-[104px]"
+                    items={activeStep3Categories.map((cat) => ({
+                      id: cat,
+                      label: CATEGORY_LABELS[cat][locale],
+                      count: countByCategory[cat],
+                    }))}
+                  />
+                </div>
+              )}
+
+              {/* Search + Shuffle Controls */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      locale === "th"
+                        ? `ค้นหา${CATEGORY_LABELS[currentSubCat].th}...`
+                        : `Search ${CATEGORY_LABELS[currentSubCat].en}...`
+                    }
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 pl-9 pr-3 text-[13px] text-white placeholder-white/40 outline-none focus:border-white/25"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShuffleSeed((s) => s + 1)}
+                  className="glass-pill flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12px] font-medium text-white"
+                >
+                  <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{locale === "th" ? "สุ่มชุดใหม่" : "Shuffle"}</span>
+                </button>
+              </div>
+
+              {/* Poster Grid */}
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {candidatePosters.map((item) => {
                   const active = seedFavs.includes(item.id);
@@ -230,14 +378,17 @@ export function OnboardingModal() {
                           className="h-full w-full object-cover"
                         />
                       </div>
+                      <div className="absolute left-1.5 top-1.5">
+                        <RatingBadge item={item} className="!px-1.5 !py-0 !text-[10px]" />
+                      </div>
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-2 pt-6">
                         <p className="line-clamp-1 text-[11px] font-medium text-white">
                           {locale === "th" ? item.titleTh : item.titleEn}
                         </p>
                       </div>
                       {active && (
-                        <div className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-black shadow">
-                          <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                        <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-black shadow">
+                          <Check className="h-3 w-3" strokeWidth={2.5} />
                         </div>
                       )}
                     </button>
@@ -253,7 +404,7 @@ export function OnboardingModal() {
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              onClick={() => (step === 3 ? handleStep3Back() : setStep(1))}
               className="flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-medium text-white/65 transition hover:bg-white/8 hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
@@ -266,7 +417,13 @@ export function OnboardingModal() {
           {step < 3 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
+              onClick={() => {
+                if (step === 2) {
+                  setSubCatIndex(0);
+                  setSearchQuery("");
+                }
+                setStep((s) => (s === 1 ? 2 : 3));
+              }}
               className="glass-btn-primary flex items-center gap-1.5 rounded-full px-6 py-2.5 text-[13px] font-medium"
             >
               {t.next}
@@ -275,17 +432,17 @@ export function OnboardingModal() {
           ) : (
             <button
               type="button"
-              onClick={() =>
-                completeOnboarding({
-                  categories,
-                  genres,
-                  providerIds,
-                  seedFavoriteIds: seedFavs,
-                })
-              }
-              className="glass-btn-primary rounded-full px-6 py-2.5 text-[13px] font-medium"
+              onClick={handleStep3Next}
+              className="glass-btn-primary flex items-center gap-1.5 rounded-full px-6 py-2.5 text-[13px] font-medium"
             >
-              {t.finish}
+              <span>
+                {nextSubCat
+                  ? locale === "th"
+                    ? `ไปเลือก${CATEGORY_LABELS[nextSubCat].th}ต่อ`
+                    : `Next: ${CATEGORY_LABELS[nextSubCat].en}`
+                  : t.finish}
+              </span>
+              {nextSubCat && <ChevronRight className="h-4 w-4" strokeWidth={1.75} />}
             </button>
           )}
         </div>

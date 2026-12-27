@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Heart, Bookmark, Play, Star } from "lucide-react";
+import { Heart, Bookmark, Play } from "lucide-react";
 import { MediaItem } from "@/types/media";
 import { useKinora } from "@/context/KinoraContext";
 import { getGenreLabel } from "@/lib/i18n";
+import { MetaDivider, RatingBadge } from "@/components/RatingBadge";
 
 interface PosterCardProps {
   item: MediaItem;
@@ -33,7 +34,7 @@ export function PosterCard({ item }: PosterCardProps) {
       onClick={() => setSelectedDetailItem(item)}
       className="group relative flex w-[164px] shrink-0 cursor-pointer flex-col sm:w-[192px]"
     >
-      {/* Pure Apple TV+ edge-to-edge poster with quiet glass rating badge */}
+      {/* Edge-to-edge poster with Trusted Rating Glass Pill (IMDb / MAL) */}
       <div className="apple-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#121216]">
         {!imgErr && item.posterUrl ? (
           <img
@@ -55,13 +56,12 @@ export function PosterCard({ item }: PosterCardProps) {
           </div>
         )}
 
-        {/* Minimalist Liquid Glass Rating Badge on top-right */}
-        <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md tabular-nums">
-          <Star className="h-2.5 w-2.5 fill-[#F5B942] text-[#F5B942]" />
-          <span>{item.ratingScore.toFixed(1)}</span>
+        {/* Trusted Rating Badge (IMDb / MAL) on top-right */}
+        <div className="absolute right-2.5 top-2.5">
+          <RatingBadge item={item} />
         </div>
 
-        {/* Quiet frosted glass action bar revealed only on hover */}
+        {/* Frosted glass action bar revealed only on hover */}
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <div className="flex items-center gap-1.5">
             <button
@@ -97,14 +97,14 @@ export function PosterCard({ item }: PosterCardProps) {
         </div>
       </div>
 
-      {/* Quiet, aligned typography below artwork */}
-      <div className="mt-3 space-y-0.5 px-0.5">
+      {/* Quiet metadata below poster with vertical pipe divider (no middle dots) */}
+      <div className="mt-3 space-y-1 px-0.5">
         <h3 className="line-clamp-1 text-[14px] font-medium text-[#f5f5f7]">
           {title}
         </h3>
-        <div className="flex items-center gap-1.5 text-[12px] text-white/45 tabular-nums">
+        <div className="flex items-center gap-2 text-[12px] text-white/45 tabular-nums">
           <span>{item.releaseYear}</span>
-          <span>·</span>
+          <MetaDivider className="!h-2.5" />
           <span className="line-clamp-1">
             {item.genres[0] ? getGenreLabel(item.genres[0], locale) : ""}
           </span>

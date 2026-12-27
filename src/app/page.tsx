@@ -11,11 +11,17 @@ import {
   X,
   Heart,
   Bookmark,
-  Star,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { scoreCatalogItems } from "@/lib/recommender";
 import { PosterCard } from "@/components/PosterCard";
+import { SlidingTabs } from "@/components/SlidingTabs";
+import {
+  MetaDivider,
+  RatingBadge,
+  getPrimaryRating,
+} from "@/components/RatingBadge";
+import { ProviderIcon } from "@/components/ProviderIcon";
 import { CATEGORY_LABELS, UI_TEXT, getGenreLabel } from "@/lib/i18n";
 import { MediaCategory, MediaItem, ScoredMedia } from "@/types/media";
 
@@ -126,12 +132,13 @@ export default function HomePage() {
     [catalog]
   );
 
+  const heroRating = heroPick ? getPrimaryRating(heroPick.item) : null;
+
   return (
-    <div className="min-h-screen bg-[#070709] pb-28 md:pb-20">
-      {/* Full-Bleed Atmospheric Cinema Hero (Apple TV+ / VisionOS Glassmorphism) */}
+    <div className="min-h-screen bg-[#060608] pb-28 md:pb-20">
+      {/* Full-Bleed Clean Cinema Hero (No stacked promo boxes) */}
       {heroPick && !searchResults && (
-        <section className="relative flex min-h-[76vh] w-full items-end overflow-hidden sm:min-h-[82vh]">
-          {/* Edge-to-edge Scene Backdrop */}
+        <section className="relative flex min-h-[72vh] w-full items-end overflow-hidden sm:min-h-[78vh]">
           <div className="absolute inset-0">
             <img
               key={heroPick.item.id}
@@ -144,105 +151,113 @@ export default function HomePage() {
               }}
               className="h-full w-full object-cover object-center opacity-70 transition-opacity duration-700"
             />
-            {/* Calm vignette leaving negative space on left & bottom for typography */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/45 to-[#070709]/25" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#070709]/92 via-[#070709]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/45 to-[#060608]/25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#060608]/92 via-[#060608]/45 to-transparent" />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-between gap-10 px-6 pb-14 pt-28 lg:flex-row lg:items-end lg:px-8">
-            {/* Left: Quiet, High-Craft Editorial Typography */}
-            <div className="max-w-xl space-y-5 animate-fade-up">
+          <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-5 pb-12 pt-28 sm:px-8 lg:flex-row lg:items-end">
+            {/* Left: Crisp Editorial Typography with Pipe Dividers & Trusted Ratings */}
+            <div key={heroPick.item.id} className="max-w-xl space-y-4 animate-shutter">
               <div className="flex flex-wrap items-center gap-3 text-[13px] text-white/65 tabular-nums">
                 <span className="font-medium text-white">
                   {heroPick.matchPercent}% {t.common.match}
                 </span>
-                <span className="h-3 w-px bg-white/20" />
+                <MetaDivider />
+                {heroRating && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className={`font-semibold ${heroRating.accentClass}`}>
+                      {heroRating.source}
+                    </span>
+                    <span className="font-medium text-white">{heroRating.score}</span>
+                  </span>
+                )}
+                {heroRating?.rt && (
+                  <>
+                    <MetaDivider />
+                    <span className="inline-flex items-center gap-1">
+                      <span className="text-white/50">RT</span>
+                      <span className="font-medium text-white">{heroRating.rt}</span>
+                    </span>
+                  </>
+                )}
+                <MetaDivider />
                 <span>{CATEGORY_LABELS[heroPick.item.category][locale]}</span>
-                <span className="h-3 w-px bg-white/20" />
+                <MetaDivider />
                 <span>{heroPick.item.releaseYear}</span>
-                <span className="h-3 w-px bg-white/20" />
-                <span>{heroPick.item.ratingScore.toFixed(1)}</span>
               </div>
 
-              <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl">
+              <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl">
                 {locale === "th" ? heroPick.item.titleTh : heroPick.item.titleEn}
               </h1>
 
-              <p className="text-[13px] font-medium text-white/60">
-                {locale === "th" ? heroPick.reasonTh : heroPick.reasonEn}
-                {" · "}
-                {heroPick.item.genres
-                  .slice(0, 3)
-                  .map((g) => getGenreLabel(g, locale))
-                  .join(", ")}
-              </p>
+              <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-medium text-white/60">
+                <span>{locale === "th" ? heroPick.reasonTh : heroPick.reasonEn}</span>
+                <MetaDivider />
+                <span>
+                  {heroPick.item.genres
+                    .slice(0, 3)
+                    .map((g) => getGenreLabel(g, locale))
+                    .join(", ")}
+                </span>
+              </div>
 
-              <p className="line-clamp-3 max-w-lg text-[15px] leading-relaxed text-white/75">
+              <p className="line-clamp-3 max-w-lg text-[14px] leading-relaxed text-white/75">
                 {locale === "th"
                   ? heroPick.item.synopsisTh
                   : heroPick.item.synopsisEn}
               </p>
 
-              {/* Strictly 1 Primary + 1 Secondary Action (unslop rule) */}
+              {/* 1 Primary + 1 App-Icon Watch Button */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setSelectedDetailItem(heroPick.item)}
-                  className="glass-btn-primary flex items-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium"
+                  className="glass-btn-primary flex min-w-[144px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[13px] font-medium"
                 >
-                  <Play className="h-4 w-4 fill-current" />
+                  <Play className="h-3.5 w-3.5 fill-current" />
                   <span>{t.common.playTrailer}</span>
                 </button>
 
-                {heroPick.item.providersTH[0] && (
-                  <a
-                    href={heroPick.item.providersTH[0].watchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => recordOutboundWatch(heroPick.item.id)}
-                    className="glass-pill flex items-center gap-2 rounded-full px-5 py-3 text-[14px] font-medium text-white"
-                  >
-                    <span>
-                      {t.common.watchOn} {heroPick.item.providersTH[0].name}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-white/60" strokeWidth={1.75} />
-                  </a>
+                {heroPick.item.providersTH.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    {heroPick.item.providersTH.slice(0, 3).map((p) => (
+                      <a
+                        key={p.id}
+                        href={p.watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => recordOutboundWatch(heroPick.item.id)}
+                        title={`${t.common.watchOn} ${p.name}`}
+                        className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
+                      >
+                        <ProviderIcon id={p.id} name={p.name} size="sm" />
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-white/55 transition group-hover:text-white"
+                          strokeWidth={1.75}
+                        />
+                      </a>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Right: Minimalist Liquid Glass Dock (Mode Switch + Spotlight Dots) */}
-            <div className="flex flex-col items-start gap-4 lg:items-end">
-              <div className="glass-surface flex items-center gap-1.5 rounded-2xl p-1.5">
-                <Link
-                  href="/spin"
-                  className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-white/10"
-                >
-                  <Dices className="h-4 w-4 text-white/75" strokeWidth={1.75} />
-                  <span>{t.nav.spin}</span>
-                </Link>
-                <span className="h-5 w-px bg-white/12" />
-                <Link
-                  href="/reels"
-                  className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-white/10"
-                >
-                  <Clapperboard className="h-4 w-4 text-white/75" strokeWidth={1.75} />
-                  <span>{t.nav.reels}</span>
-                </Link>
-              </div>
-
-              {/* Subtle Spotlight Pagination */}
-              <div className="flex items-center gap-2 px-1">
+            {/* Right: Minimal Spotlight Counter & Switcher */}
+            <div className="flex flex-col items-start gap-2.5 lg:items-end">
+              <span className="text-[11px] font-medium tracking-wider text-white/40 tabular-nums">
+                0{heroIndex + 1} / 0{heroCandidates.length}
+              </span>
+              <div className="flex items-center gap-2">
                 {heroCandidates.map((cand, idx) => (
                   <button
                     key={cand.item.id}
                     type="button"
                     onClick={() => setHeroIndex(idx)}
                     aria-label={`Spotlight ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                    className={`h-1 rounded-full transition-all duration-300 ${
                       idx === heroIndex
-                        ? "w-7 bg-white"
-                        : "w-1.5 bg-white/30 hover:bg-white/55"
+                        ? "w-8 bg-white"
+                        : "w-2.5 bg-white/25 hover:bg-white/55"
                     }`}
                   />
                 ))}
@@ -252,60 +267,72 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Minimalist Glass Filter & Search Bar */}
-      <div className="mx-auto max-w-7xl px-6 pt-8 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Category Glass Segmented Control */}
-          <div className="glass-pill inline-flex w-fit items-center gap-1 rounded-full p-1">
-            {(["all", "movie", "series", "anime"] as const).map((cat) => {
-              const active = activeCategory === cat;
-              const label =
-                cat === "all" ? t.common.all : CATEGORY_LABELS[cat][locale];
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
-                    active
-                      ? "bg-white/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                      : "text-white/55 hover:text-white"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+      {/* Unified Command Strip (Single-Layer Glass: Magnetic Sliding Filter + Search + Quick Launch) */}
+      <div className="mx-auto max-w-7xl px-5 pt-4 sm:px-8">
+        <div className="glass-surface flex flex-col gap-3 rounded-2xl p-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="overflow-x-auto no-scrollbar">
+            <SlidingTabs
+              layoutId="home-category-filter"
+              activeId={activeCategory}
+              onChange={setActiveCategory}
+              itemMinWidthClass="min-w-[88px]"
+              className="border-0 bg-transparent p-0.5"
+              items={[
+                { id: "all", label: t.common.all },
+                { id: "movie", label: CATEGORY_LABELS.movie[locale] },
+                { id: "series", label: CATEGORY_LABELS.series[locale] },
+                { id: "anime", label: CATEGORY_LABELS.anime[locale] },
+              ]}
+            />
           </div>
 
-          {/* Quiet Glass Search */}
-          <div className="relative w-full sm:w-72">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"
-              strokeWidth={1.75}
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={locale === "th" ? "ค้นหา" : "Search"}
-              className="glass-pill w-full rounded-full py-2 pl-10 pr-9 text-[13px] text-white placeholder-white/40 outline-none focus:border-white/30"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/50 hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-2 px-1 lg:px-0">
+            <div className="relative flex-1 sm:w-56 sm:flex-none">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40"
+                strokeWidth={1.75}
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={locale === "th" ? "ค้นหา" : "Search"}
+                className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-1.5 pl-9 pr-8 text-[13px] text-white placeholder-white/40 outline-none transition focus:border-white/25 focus:bg-white/[0.08]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/50 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <MetaDivider className="hidden h-5 sm:inline-block" />
+
+            <Link
+              href="/spin"
+              className="flex min-w-[104px] items-center justify-center gap-1.5 rounded-xl bg-white/[0.08] px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-white/15"
+            >
+              <Dices className="h-3.5 w-3.5 text-white/80" strokeWidth={1.75} />
+              <span className="whitespace-nowrap">{t.nav.spin}</span>
+            </Link>
+
+            <Link
+              href="/reels"
+              className="flex min-w-[92px] items-center justify-center gap-1.5 rounded-xl bg-white/[0.05] px-3.5 py-1.5 text-[12px] font-medium text-white/80 transition hover:bg-white/12 hover:text-white"
+            >
+              <Clapperboard className="h-3.5 w-3.5 text-white/75" strokeWidth={1.75} />
+              <span className="whitespace-nowrap">Reels</span>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* Discovery Content */}
-      <div className="mx-auto max-w-7xl space-y-14 px-6 pt-10 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-14 px-5 pt-10 sm:px-8">
         {searchResults ? (
           <section>
             <div className="mb-6 flex items-baseline justify-between">
@@ -330,7 +357,7 @@ export default function HomePage() {
           </section>
         ) : (
           <>
-            {/* Row 1: Editorial 16:9 Featured Glass Cards (Breaks template monotony) */}
+            {/* Row 1: Editorial 16:9 Glass Cards */}
             <section>
               <div className="mb-5 flex items-end justify-between">
                 <div>
@@ -349,7 +376,7 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="no-scrollbar -mx-6 flex gap-5 overflow-x-auto px-6 pb-3 pt-1 lg:-mx-8 lg:px-8">
+              <div className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto px-5 pb-3 pt-1 sm:-mx-8 sm:px-8">
                 {forYouFiltered.slice(0, 8).map((scored) => (
                   <FeaturedGlassCard
                     key={scored.item.id}
@@ -365,14 +392,13 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Row 2: Trending */}
+            {/* Row 2: Trending (Mixed Movies, Series & Anime) */}
             <CarouselRow title={t.home.trendingTitle}>
               {trendingItems.map((item: MediaItem) => (
                 <PosterCard key={item.id} item={item} />
               ))}
             </CarouselRow>
 
-            {/* Category-specific rows */}
             {(activeCategory === "all" || activeCategory === "anime") && (
               <CarouselRow title={t.home.animeTitle}>
                 {animeItems.map((item: MediaItem) => (
@@ -443,13 +469,12 @@ function FeaturedGlassCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/25 to-transparent" />
 
-        {/* Minimalist Glass Rating Badge on top-left */}
-        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-md tabular-nums">
-          <Star className="h-2.5 w-2.5 fill-[#F5B942] text-[#F5B942]" />
-          <span>{item.ratingScore.toFixed(1)}</span>
+        {/* Trusted Rating Badge (IMDb / RT / MAL) on top-left */}
+        <div className="absolute left-3 top-3">
+          <RatingBadge item={item} showRT />
         </div>
 
-        {/* Subtle hover quick actions */}
+        {/* Hover Quick Actions */}
         <div className="absolute right-3 top-3 flex items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <button
             type="button"
@@ -479,8 +504,8 @@ function FeaturedGlassCard({
           </button>
         </div>
 
-        {/* Frosted glass caption strip anchored at bottom */}
-        <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/12 bg-black/45 px-3.5 py-2.5 backdrop-blur-xl">
+        {/* Frosted glass caption strip */}
+        <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/12 bg-black/50 px-3.5 py-2.5 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
             <h3 className="line-clamp-1 text-[14px] font-medium text-white">
               {title}
@@ -508,7 +533,7 @@ function CarouselRow({
       <h2 className="mb-5 text-[20px] font-medium tracking-tight text-white">
         {title}
       </h2>
-      <div className="no-scrollbar -mx-6 flex gap-5 overflow-x-auto px-6 pb-3 pt-1 lg:-mx-8 lg:px-8">
+      <div className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto px-5 pb-3 pt-1 sm:-mx-8 sm:px-8">
         {children}
       </div>
     </section>

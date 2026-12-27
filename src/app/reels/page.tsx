@@ -10,12 +10,13 @@ import {
   VolumeX,
   Play,
   ArrowUpRight,
-  Star,
   ChevronUp,
   ChevronDown,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { filterCatalog, scoreCatalogItems } from "@/lib/recommender";
+import { ProviderIcon } from "@/components/ProviderIcon";
+import { MetaDivider, RatingBadge } from "@/components/RatingBadge";
 import { UI_TEXT, getGenreLabel, CATEGORY_LABELS } from "@/lib/i18n";
 
 export default function ReelsPage() {
@@ -199,10 +200,9 @@ export default function ReelsPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/20" />
 
-                    {/* Top-Left Glass Rating Badge */}
-                    <div className="absolute left-4 top-4 flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md tabular-nums">
-                      <Star className="h-3 w-3 fill-[#F5B942] text-[#F5B942]" />
-                      <span>{item.ratingScore.toFixed(1)}</span>
+                    {/* Top-Left Trusted Rating Badge (IMDb / MAL) */}
+                    <div className="absolute left-4 top-4">
+                      <RatingBadge item={item} showRT />
                     </div>
 
                     {/* Minimal Frosted Play Cue */}
@@ -300,30 +300,29 @@ export default function ReelsPage() {
                       {locale === "th" ? item.synopsisTh : item.synopsisEn}
                     </p>
 
-                    <div className="text-[11px] text-white/45">
-                      {item.genres
-                        .slice(0, 3)
-                        .map((g) => getGenreLabel(g, locale))
-                        .join(" · ")}
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/45">
+                      {item.genres.slice(0, 3).map((g, gi) => (
+                        <React.Fragment key={g}>
+                          {gi > 0 && <MetaDivider className="!h-2.5" />}
+                          <span>{getGenreLabel(g, locale)}</span>
+                        </React.Fragment>
+                      ))}
                     </div>
 
-                    {/* Monochrome Liquid Glass Streaming Pills */}
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {item.providersTH.slice(0, 2).map((p) => (
+                    {/* Crisp App Icons for Streaming Links */}
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {item.providersTH.slice(0, 3).map((p) => (
                         <a
                           key={p.id}
                           href={p.watchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => recordOutboundWatch(item.id)}
-                          className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-medium text-white"
+                          title={`${t.common.watchOn} ${p.name}`}
+                          className="glass-pill group inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
                         >
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: p.color }}
-                          />
-                          <span>{p.name}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-white/60" strokeWidth={1.75} />
+                          <ProviderIcon id={p.id} name={p.name} size="sm" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-white/60 transition group-hover:text-white" strokeWidth={1.75} />
                         </a>
                       ))}
                     </div>

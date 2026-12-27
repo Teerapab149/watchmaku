@@ -28,7 +28,10 @@ export interface MediaItem {
   releaseYear: number;
   runtimeMinutes?: number;
   episodeCount?: number;
-  ratingScore: number; // 0-10
+  ratingScore: number; // 0-10 fallback
+  imdbScore?: number; // Trusted IMDb score (movies/series)
+  rottenTomatoes?: number; // Trusted Rotten Tomatoes % (movies/series)
+  malScore?: number; // Trusted MyAnimeList score (anime)
   ratingVotes: number;
   genres: string[];
   tags: string[];

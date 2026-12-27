@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { PosterCard } from "@/components/PosterCard";
+import { SlidingTabs } from "@/components/SlidingTabs";
+import { ProviderIcon } from "@/components/ProviderIcon";
 import { STREAMING_CATALOG, UI_TEXT, getGenreLabel } from "@/lib/i18n";
 
 type Tab = "favorites" | "watchlist" | "watched" | "taste";
@@ -113,39 +115,40 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* Apple Segmented Glass Tabs */}
-      <div className="mt-6">
-        <div className="glass-pill inline-flex flex-wrap items-center gap-1 rounded-2xl p-1 sm:rounded-full">
-          {(
-            [
-              { id: "favorites", label: t.library.tabFavorites, count: favoriteItems.length, icon: Heart },
-              { id: "watchlist", label: t.library.tabWatchlist, count: watchlistItems.length, icon: Bookmark },
-              { id: "watched", label: t.library.tabWatched, count: watchedItems.length, icon: Check },
-              { id: "taste", label: t.library.tabTaste, count: signals.length, icon: Activity },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
-                  active
-                    ? "bg-white/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                    : "text-white/55 hover:text-white"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>{item.label}</span>
-                <span className="text-[11px] text-white/45 tabular-nums">
-                  {item.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Magnetic Sliding Glass Tabs */}
+      <div className="mt-6 overflow-x-auto no-scrollbar">
+        <SlidingTabs
+          layoutId="library-main-tabs"
+          activeId={tab}
+          onChange={setTab}
+          itemMinWidthClass="min-w-[118px]"
+          items={[
+            {
+              id: "favorites",
+              label: t.library.tabFavorites,
+              count: favoriteItems.length,
+              icon: <Heart className="h-3.5 w-3.5" strokeWidth={1.75} />,
+            },
+            {
+              id: "watchlist",
+              label: t.library.tabWatchlist,
+              count: watchlistItems.length,
+              icon: <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} />,
+            },
+            {
+              id: "watched",
+              label: t.library.tabWatched,
+              count: watchedItems.length,
+              icon: <Check className="h-3.5 w-3.5" strokeWidth={1.75} />,
+            },
+            {
+              id: "taste",
+              label: t.library.tabTaste,
+              count: signals.length,
+              icon: <Activity className="h-3.5 w-3.5" strokeWidth={1.75} />,
+            },
+          ]}
+        />
       </div>
 
       {/* Tab Content */}
@@ -203,7 +206,7 @@ export default function LibraryPage() {
                 <h3 className="mb-3 text-[13px] font-medium text-white/75">
                   {t.library.myApps}
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {STREAMING_CATALOG.map((app) => {
                     const active = profile.subscribedProviderIds.includes(app.id);
                     return (
@@ -211,17 +214,15 @@ export default function LibraryPage() {
                         key={app.id}
                         type="button"
                         onClick={() => toggleSubscription(app.id)}
-                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
+                        title={app.name}
+                        className={`flex items-center gap-2 rounded-2xl border p-1.5 pr-3 text-[12px] font-medium transition ${
                           active
-                            ? "bg-white text-black"
-                            : "bg-white/[0.05] text-white/60 hover:bg-white/10 hover:text-white"
+                            ? "border-white/40 bg-white/15 text-white"
+                            : "border-white/10 bg-white/[0.03] text-white/55 opacity-60 hover:opacity-100"
                         }`}
                       >
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: app.color }}
-                        />
-                        {app.name}
+                        <ProviderIcon id={app.id} name={app.name} size="sm" />
+                        <span>{app.name}</span>
                       </button>
                     );
                   })}

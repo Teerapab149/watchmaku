@@ -9,7 +9,6 @@ import {
   Check,
   ThumbsDown,
   ArrowUpRight,
-  Star,
   Clock,
   Tv,
   RotateCcw,
@@ -22,6 +21,9 @@ import {
   scoreCatalogItems,
 } from "@/lib/recommender";
 import { TrailerPlayer } from "@/components/TrailerPlayer";
+import { SlidingTabs } from "@/components/SlidingTabs";
+import { ProviderIcon } from "@/components/ProviderIcon";
+import { MetaDivider, RatingBadge } from "@/components/RatingBadge";
 import {
   CATEGORY_LABELS,
   GENRE_LABELS,
@@ -222,31 +224,20 @@ export default function SpinPage() {
             <p className="mt-1 text-[13px] text-white/50">{t.spin.subtitle}</p>
           </div>
 
-          <div className="glass-pill inline-flex items-center gap-1 rounded-full p-1">
-            <button
-              type="button"
-              onClick={() => setMode("foryou")}
-              className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
-                mode === "foryou"
-                  ? "bg-white/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                  : "text-white/55 hover:text-white"
-              }`}
-            >
-              {t.spin.modeForYou}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("filtered")}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
-                mode === "filtered"
-                  ? "bg-white/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                  : "text-white/55 hover:text-white"
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
-              {t.spin.modeFiltered}
-            </button>
-          </div>
+          <SlidingTabs
+            layoutId="spin-mode-tabs"
+            activeId={mode}
+            onChange={setMode}
+            itemMinWidthClass="min-w-[132px]"
+            items={[
+              { id: "foryou", label: t.spin.modeForYou },
+              {
+                id: "filtered",
+                label: t.spin.modeFiltered,
+                icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />,
+              },
+            ]}
+          />
         </div>
 
         {/* Quiet Quick Toggles Row */}
@@ -443,7 +434,7 @@ export default function SpinPage() {
 
             {/* Streaming Apps + Reset */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {STREAMING_CATALOG.map((p) => {
                   const active = filters.providerIds.includes(p.id);
                   return (
@@ -451,17 +442,14 @@ export default function SpinPage() {
                       key={p.id}
                       type="button"
                       onClick={() => toggleProvider(p.id)}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                      title={p.name}
+                      className={`rounded-xl border p-1 transition ${
                         active
-                          ? "bg-white text-black"
-                          : "bg-white/[0.05] text-white/65 hover:bg-white/10 hover:text-white"
+                          ? "border-white/50 bg-white/15 ring-1 ring-white/30"
+                          : "border-white/10 bg-white/[0.03] opacity-60 hover:opacity-100"
                       }`}
                     >
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: p.color }}
-                      />
-                      {p.name}
+                      <ProviderIcon id={p.id} name={p.name} size="sm" />
                     </button>
                   );
                 })}
@@ -529,10 +517,9 @@ export default function SpinPage() {
                     className="h-full min-h-[280px] rounded-none lg:min-h-[460px]"
                     aspect="fill"
                   />
-                  {/* Glass Rating Badge on top-left of visual */}
-                  <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md tabular-nums">
-                    <Star className="h-3 w-3 fill-[#F5B942] text-[#F5B942]" />
-                    <span>{item.ratingScore.toFixed(1)}</span>
+                  {/* Trusted Rating Badge (IMDb / RT / MAL) on top-left */}
+                  <div className="pointer-events-none absolute left-4 top-4 z-10">
+                    <RatingBadge item={item} showRT />
                   </div>
                 </div>
 
@@ -574,13 +561,15 @@ export default function SpinPage() {
                       {locale === "th" && item.titleTh !== item.titleEn && (
                         <p className="mt-0.5 text-[12px] text-white/45">{item.titleEn}</p>
                       )}
-                      <p className="mt-2 text-[12px] font-medium text-white/65">
-                        {locale === "th" ? currentPick.reasonTh : currentPick.reasonEn}
-                        {" · "}
-                        {item.genres
-                          .slice(0, 3)
-                          .map((g) => getGenreLabel(g, locale))
-                          .join(", ")}
+                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/65">
+                        <span>{locale === "th" ? currentPick.reasonTh : currentPick.reasonEn}</span>
+                        <MetaDivider />
+                        <span>
+                          {item.genres
+                            .slice(0, 3)
+                            .map((g) => getGenreLabel(g, locale))
+                            .join(", ")}
+                        </span>
                       </p>
                     </div>
 
@@ -593,7 +582,7 @@ export default function SpinPage() {
                       <p className="mb-2.5 text-[11px] font-medium text-white/40">
                         {t.common.watchOn}
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {item.providersTH.map((p) => (
                           <a
                             key={p.id}
@@ -601,14 +590,11 @@ export default function SpinPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => recordOutboundWatch(item.id)}
-                            className="glass-pill flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-medium text-white"
+                            title={p.name}
+                            className="glass-pill group flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-[12px] font-medium text-white"
                           >
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ backgroundColor: p.color }}
-                            />
-                            <span>{p.name}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-white/50" strokeWidth={1.75} />
+                            <ProviderIcon id={p.id} name={p.name} size="sm" />
+                            <ArrowUpRight className="h-3.5 w-3.5 text-white/50 transition group-hover:text-white" strokeWidth={1.75} />
                           </a>
                         ))}
                       </div>

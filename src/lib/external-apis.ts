@@ -204,16 +204,18 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
         const yearStr = (isMovie ? r.release_date : r.first_air_date) || "2025";
         const q = encodeURIComponent(origTitle || titleTh || "");
 
-        // Fetch details + YouTube trailers + TH Watch Providers in one call
+        // Fetch details + YouTube trailers + TH Watch Providers + External IDs (IMDb) in one call
         let youtubeTrailerId = "";
         let runtimeMinutes = isMovie ? 120 : 48;
         let episodeCount: number | undefined = undefined;
         let synopsisEn = r.overview || "";
+        let imdbScore: number | undefined = undefined;
+        let rottenTomatoes: number | undefined = undefined;
         const providersTH: StreamingProvider[] = [];
 
         try {
           const detailRes = await fetch(
-            `https://api.themoviedb.org/3/${r.media_type}/${r.id}?api_key=${apiKey}&append_to_response=videos,watch/providers`,
+            `https://api.themoviedb.org/3/${r.media_type}/${r.id}?api_key=${apiKey}&append_to_response=videos,watch/providers,external_ids`,
             { next: { revalidate: 3600 } }
           );
           if (detailRes.ok) {
@@ -221,6 +223,33 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
             if (detail.overview) synopsisEn = detail.overview;
             if (isMovie && detail.runtime) runtimeMinutes = detail.runtime;
             if (!isMovie && detail.number_of_episodes) episodeCount = detail.number_of_episodes;
+
+            // Optional OMDb enrichment for authentic IMDb & Rotten Tomatoes scores
+            const omdbKey = process.env.OMDB_API_KEY;
+            const imdbId = detail?.external_ids?.imdb_id;
+            if (omdbKey && imdbId) {
+              try {
+                const omdbRes = await fetch(
+                  `https://www.omdbapi.com/?i=${imdbId}&apikey=${omdbKey}`,
+                  { next: { revalidate: 86400 * 7 } }
+                );
+                if (omdbRes.ok) {
+                  const omdb = await omdbRes.json();
+                  if (omdb.imdbRating && omdb.imdbRating !== "N/A") {
+                    imdbScore = Number(omdb.imdbRating);
+                  }
+                  const rtEntry = (omdb.Ratings ?? []).find(
+                    (x: { Source: string; Value: string }) => x.Source === "Rotten Tomatoes"
+                  );
+                  if (rtEntry?.Value) {
+                    const parsedRt = parseInt(rtEntry.Value.replace("%", ""), 10);
+                    if (!Number.isNaN(parsedRt)) rottenTomatoes = parsedRt;
+                  }
+                }
+              } catch {
+                // Ignore OMDb network error
+              }
+            }
 
             // Pick official YouTube Trailer or Teaser
             const vids: any[] = detail?.videos?.results ?? [];
@@ -297,7 +326,9 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
           releaseYear: Number(yearStr.slice(0, 4)) || 2025,
           runtimeMinutes,
           episodeCount,
-          ratingScore: Number((r.vote_average || 7.5).toFixed(1)),
+          ratingScore: Number((imdbScore ?? r.vote_average ?? 7.5).toFixed(1)),
+          imdbScore,
+          rottenTomatoes,
           ratingVotes: r.vote_count || 1000,
           genres,
           tags: ["trending", "tmdb-live"],
