@@ -21,25 +21,25 @@ export function FeedbackToast() {
   const title = locale === "th" ? pendingFeedbackItem.titleTh : pendingFeedbackItem.titleEn;
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[#181820]/95 p-4 shadow-2xl backdrop-blur-xl ring-1 ring-white/15 md:bottom-6 animate-fade-up">
+    <div className="glass-panel fixed bottom-20 right-4 z-40 w-[332px] max-w-[calc(100vw-2rem)] rounded-2xl p-4 md:bottom-6 animate-fade-up">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <img
             src={pendingFeedbackItem.posterUrl}
             alt={title}
-            className="h-12 w-9 rounded-lg object-cover ring-1 ring-white/10"
+            className="h-12 w-9 rounded-lg border border-white/10 object-cover"
           />
           <div>
-            <p className="text-[11px] font-medium text-[#F5B942]">{t.promptTitle}</p>
-            <p className="line-clamp-1 text-sm font-bold text-white">{title}</p>
+            <p className="text-[11px] font-medium text-white/50">{t.promptTitle}</p>
+            <p className="line-clamp-1 text-[13px] font-medium text-white">{title}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={dismissFeedbackPrompt}
-          className="rounded-full p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+          className="rounded-full p-1 text-white/45 hover:bg-white/10 hover:text-white"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" strokeWidth={1.75} />
         </button>
       </div>
 
@@ -50,9 +50,9 @@ export function FeedbackToast() {
             toggleFavorite(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="flex items-center justify-center gap-1 rounded-xl bg-[#E5484D]/20 py-2 text-xs font-semibold text-[#ff7b80] ring-1 ring-[#E5484D]/40 transition hover:bg-[#E5484D] hover:text-white"
+          className="glass-btn-primary flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium"
         >
-          <Heart className="h-3.5 w-3.5" />
+          <Heart className="h-3.5 w-3.5" strokeWidth={1.75} />
           Favorite
         </button>
         <button
@@ -61,9 +61,9 @@ export function FeedbackToast() {
             markWatched(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="flex items-center justify-center gap-1 rounded-xl bg-white/8 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-white"
         >
-          <ThumbsUp className="h-3.5 w-3.5" />
+          <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.75} />
           Like
         </button>
         <button
@@ -72,9 +72,9 @@ export function FeedbackToast() {
             markNotInterested(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="flex items-center justify-center gap-1 rounded-xl bg-white/5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/10 hover:text-white"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-white/55 hover:text-white"
         >
-          <ThumbsDown className="h-3.5 w-3.5" />
+          <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} />
           Pass
         </button>
       </div>

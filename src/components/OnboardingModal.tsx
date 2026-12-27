@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, Sparkles, X, ChevronRight, ChevronLeft } from "lucide-react";
+import { Check, X, ChevronRight, ChevronLeft } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import {
   CATEGORY_LABELS,
@@ -70,35 +70,35 @@ export function OnboardingModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl">
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-[#141419] shadow-2xl ring-1 ring-white/12">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-2xl">
+      <div className="glass-panel relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl animate-fade-up">
         {/* Top Bar */}
         <div className="flex items-center justify-between border-b border-white/8 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E5484D] text-white">
-              <Sparkles className="h-4 w-4" />
+          <div className="flex items-center gap-3">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-white/10">
+              <span className="h-2 w-2 rounded-full bg-white" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-white">
+            <span className="text-[14px] font-semibold tracking-tight text-white">
               {BRAND.name}
             </span>
-            <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-xs text-zinc-300">
-              {t.step} {step} / 3
+            <span className="text-[12px] text-white/40 tabular-nums">
+              {step} / 3
             </span>
           </div>
           <button
             type="button"
             onClick={skipOnboarding}
-            className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-white/8 hover:text-white"
+            className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-medium text-white/50 transition hover:bg-white/8 hover:text-white"
           >
             {t.skip}
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Progress Bar */}
-        <div className="h-1 w-full bg-white/5">
+        {/* Hairline Progress Bar */}
+        <div className="h-0.5 w-full bg-white/6">
           <div
-            className="h-full bg-[#E5484D] transition-all duration-300"
+            className="h-full bg-white transition-all duration-300"
             style={{ width: `${(step / 3) * 100}%` }}
           />
         </div>
@@ -108,8 +108,8 @@ export function OnboardingModal() {
           {step === 1 && (
             <div className="space-y-6 animate-fade-up">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">{t.s1Title}</h2>
-                <p className="mt-1 text-sm text-zinc-400">{t.s1Sub}</p>
+                <h2 className="text-xl font-semibold text-white">{t.s1Title}</h2>
+                <p className="mt-1 text-[13px] text-white/50">{t.s1Sub}</p>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
@@ -120,21 +120,21 @@ export function OnboardingModal() {
                       key={cat}
                       type="button"
                       onClick={() => toggleCategory(cat)}
-                      className={`flex flex-col items-center justify-center gap-2 rounded-2xl border px-4 py-4 text-sm font-semibold transition ${
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-4 py-4 text-[13px] font-medium transition ${
                         active
-                          ? "border-[#E5484D] bg-[#E5484D]/15 text-white"
-                          : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white"
+                          ? "border-white/30 bg-white text-black"
+                          : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/20 hover:text-white"
                       }`}
                     >
                       <span>{CATEGORY_LABELS[cat][locale]}</span>
-                      {active && <Check className="h-4 w-4 text-[#E5484D]" />}
+                      {active && <Check className="h-3.5 w-3.5" strokeWidth={2.25} />}
                     </button>
                   );
                 })}
               </div>
 
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <p className="mb-3 text-[12px] font-medium text-white/45">
                   {UI_TEXT[locale].spin.appsLabel}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -145,18 +145,17 @@ export function OnboardingModal() {
                         key={app.id}
                         type="button"
                         onClick={() => toggleProvider(app.id)}
-                        className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
+                        className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-medium transition ${
                           active
-                            ? "border-white/30 bg-white/15 text-white"
-                            : "border-white/8 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                            ? "border-white/30 bg-white text-black"
+                            : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/20 hover:text-white"
                         }`}
                       >
                         <span
-                          className="h-2.5 w-2.5 rounded-full"
+                          className="h-2 w-2 rounded-full"
                           style={{ backgroundColor: app.color }}
                         />
                         {app.name}
-                        {active && <Check className="h-3.5 w-3.5 text-[#F5B942]" />}
                       </button>
                     );
                   })}
@@ -168,10 +167,10 @@ export function OnboardingModal() {
           {step === 2 && (
             <div className="space-y-5 animate-fade-up">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">{t.s2Title}</h2>
-                <p className="mt-1 text-sm text-zinc-400">{t.s2Sub}</p>
+                <h2 className="text-xl font-semibold text-white">{t.s2Title}</h2>
+                <p className="mt-1 text-[13px] text-white/50">{t.s2Sub}</p>
               </div>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 {Object.entries(GENRE_LABELS).map(([key, labels]) => {
                   const active = genres.includes(key);
                   return (
@@ -179,10 +178,10 @@ export function OnboardingModal() {
                       key={key}
                       type="button"
                       onClick={() => toggleGenre(key)}
-                      className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${
+                      className={`rounded-full border px-4 py-2 text-[13px] font-medium transition ${
                         active
-                          ? "border-[#E5484D] bg-[#E5484D] text-white shadow-lg shadow-[#E5484D]/25"
-                          : "border-white/10 bg-white/[0.04] text-zinc-300 hover:border-white/25 hover:text-white"
+                          ? "border-white bg-white text-black"
+                          : "border-white/10 bg-white/[0.04] text-white/75 hover:border-white/25 hover:text-white"
                       }`}
                     >
                       {labels[locale]}
@@ -197,10 +196,10 @@ export function OnboardingModal() {
             <div className="space-y-4 animate-fade-up">
               <div className="flex items-end justify-between gap-2">
                 <div>
-                  <h2 className="text-xl font-bold text-white sm:text-2xl">{t.s3Title}</h2>
-                  <p className="mt-1 text-sm text-zinc-400">{t.s3Sub}</p>
+                  <h2 className="text-xl font-semibold text-white">{t.s3Title}</h2>
+                  <p className="mt-1 text-[13px] text-white/50">{t.s3Sub}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F5B942]/15 px-3 py-1 text-xs font-semibold text-[#F5B942]">
+                <span className="shrink-0 text-[12px] font-medium text-white/70 tabular-nums">
                   {t.selectedCount}: {seedFavs.length}
                 </span>
               </div>
@@ -215,11 +214,11 @@ export function OnboardingModal() {
                       onClick={() => toggleSeedFav(item.id)}
                       className={`group relative overflow-hidden rounded-xl border text-left transition ${
                         active
-                          ? "border-[#F5B942] ring-2 ring-[#F5B942]/60"
+                          ? "border-white ring-1 ring-white"
                           : "border-white/10 hover:border-white/30"
                       }`}
                     >
-                      <div className="aspect-[2/3] w-full bg-zinc-900">
+                      <div className="aspect-[2/3] w-full bg-[#121216]">
                         <img
                           src={item.posterUrl}
                           alt={item.titleEn}
@@ -232,13 +231,13 @@ export function OnboardingModal() {
                         />
                       </div>
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-2 pt-6">
-                        <p className="line-clamp-1 text-xs font-semibold text-white">
+                        <p className="line-clamp-1 text-[11px] font-medium text-white">
                           {locale === "th" ? item.titleTh : item.titleEn}
                         </p>
                       </div>
                       {active && (
-                        <div className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F5B942] text-black shadow">
-                          <Check className="h-3.5 w-3.5 stroke-[3]" />
+                        <div className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-black shadow">
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                         </div>
                       )}
                     </button>
@@ -250,14 +249,14 @@ export function OnboardingModal() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-white/8 bg-[#101014] px-6 py-4">
+        <div className="flex items-center justify-between border-t border-white/8 bg-black/25 px-6 py-4">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-              className="flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-white/8 hover:text-white"
+              className="flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-medium text-white/65 transition hover:bg-white/8 hover:text-white"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
               {t.back}
             </button>
           ) : (
@@ -268,10 +267,10 @@ export function OnboardingModal() {
             <button
               type="button"
               onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
-              className="flex items-center gap-1.5 rounded-full bg-[#E5484D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#E5484D]/25 transition hover:bg-[#f2555a]"
+              className="glass-btn-primary flex items-center gap-1.5 rounded-full px-6 py-2.5 text-[13px] font-medium"
             >
               {t.next}
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
           ) : (
             <button
@@ -284,9 +283,8 @@ export function OnboardingModal() {
                   seedFavoriteIds: seedFavs,
                 })
               }
-              className="flex items-center gap-2 rounded-full bg-[#E5484D] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#E5484D]/30 transition hover:bg-[#f2555a]"
+              className="glass-btn-primary rounded-full px-6 py-2.5 text-[13px] font-medium"
             >
-              <Sparkles className="h-4 w-4" />
               {t.finish}
             </button>
           )}

@@ -22,7 +22,6 @@ export function TrailerPlayer({
   backdropUrl,
   posterUrl,
   title,
-  accentColor = "#E5484D",
   autoPlay = false,
   muted = false,
   onToggleMute,
@@ -40,7 +39,6 @@ export function TrailerPlayer({
     firedSignalRef.current = false;
   }, [youtubeId, autoPlay]);
 
-  // Simulate YouTube-style implicit signal: watching trailer for 10+ seconds
   useEffect(() => {
     if (!isPlaying || !onHalfWatched || firedSignalRef.current) return;
     const timer = setTimeout(() => {
@@ -58,8 +56,8 @@ export function TrailerPlayer({
 
   const containerCls =
     aspect === "fill"
-      ? `relative w-full h-full overflow-hidden bg-[#141419] ${className}`
-      : `relative w-full aspect-video overflow-hidden rounded-2xl bg-[#141419] ${className}`;
+      ? `relative w-full h-full overflow-hidden bg-[#0e0e12] ${className}`
+      : `relative w-full aspect-video overflow-hidden rounded-2xl bg-[#0e0e12] ${className}`;
 
   const embedSrc = youtubeId
     ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=${muted ? 1 : 0}&controls=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${youtubeId}`
@@ -85,9 +83,13 @@ export function TrailerPlayer({
                 onToggleMute();
               }}
               aria-label={muted ? "Unmute" : "Mute"}
-              className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-md ring-1 ring-white/20 transition hover:bg-black/85"
+              className="glass-pill absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full text-white"
             >
-              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              {muted ? (
+                <VolumeX className="h-4 w-4" strokeWidth={1.75} />
+              ) : (
+                <Volume2 className="h-4 w-4" strokeWidth={1.75} />
+              )}
             </button>
           )}
         </>
@@ -104,14 +106,9 @@ export function TrailerPlayer({
               className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <div
-              className="h-full w-full"
-              style={{
-                background: `radial-gradient(circle at 30% 25%, ${accentColor}55, #141419 75%)`,
-              }}
-            />
+            <div className="h-full w-full bg-[#121216]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-black/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0e]/85 via-black/20 to-transparent" />
           {youtubeId && (
             <button
               type="button"
@@ -119,9 +116,10 @@ export function TrailerPlayer({
                 e.stopPropagation();
                 setIsPlaying(true);
               }}
-              className="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md ring-1 ring-white/30 transition duration-300 group-hover:scale-110 group-hover:bg-[#E5484D] group-hover:ring-transparent"
+              aria-label="Play trailer"
+              className="glass-surface absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white transition duration-300 group-hover:scale-105 group-hover:bg-white group-hover:text-black"
             >
-              <Play className="ml-1 h-7 w-7 fill-white" />
+              <Play className="ml-0.5 h-6 w-6 fill-current" />
             </button>
           )}
         </div>

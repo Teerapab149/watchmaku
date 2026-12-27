@@ -4,12 +4,11 @@ import React, { useMemo, useState } from "react";
 import {
   Heart,
   Bookmark,
-  CheckCircle2,
-  Sparkles,
+  Check,
+  Activity,
   LogOut,
   User,
   RotateCcw,
-  Activity,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { PosterCard } from "@/components/PosterCard";
@@ -40,20 +39,17 @@ export default function LibraryPage() {
   );
 
   const favoriteItems = useMemo(
-    () =>
-      catalog.filter((item) => interactions[item.id]?.isFavorite),
+    () => catalog.filter((item) => interactions[item.id]?.isFavorite),
     [catalog, interactions]
   );
 
   const watchlistItems = useMemo(
-    () =>
-      catalog.filter((item) => interactions[item.id]?.status === "watchlist"),
+    () => catalog.filter((item) => interactions[item.id]?.status === "watchlist"),
     [catalog, interactions]
   );
 
   const watchedItems = useMemo(
-    () =>
-      catalog.filter((item) => interactions[item.id]?.status === "watched"),
+    () => catalog.filter((item) => interactions[item.id]?.status === "watched"),
     [catalog, interactions]
   );
 
@@ -64,20 +60,22 @@ export default function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 pt-24 sm:px-6 md:pb-16">
-      {/* Profile Header Card */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#141419] p-6 ring-1 ring-white/10">
+      {/* Quiet Liquid Glass Profile Header */}
+      <div className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5484D] text-xl font-extrabold text-white shadow-lg shadow-[#E5484D]/25">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-base font-semibold text-white">
             {profile.avatarInitials}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white">{profile.displayName}</h1>
-              <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-300">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-lg font-semibold text-white">
+                {profile.displayName}
+              </h1>
+              <span className="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/65">
                 {profile.isAuthenticated ? "Synced" : t.common.guest}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <p className="mt-0.5 text-[12px] text-white/45">
               {profile.email || t.library.syncAccountDesc}
             </p>
           </div>
@@ -87,9 +85,9 @@ export default function LibraryPage() {
           <button
             type="button"
             onClick={() => setShowOnboarding(true)}
-            className="flex items-center gap-1.5 rounded-full bg-white/8 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/15"
+            className="glass-pill flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium text-white/80 hover:text-white"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             {t.library.redoOnboarding}
           </button>
 
@@ -97,92 +95,81 @@ export default function LibraryPage() {
             <button
               type="button"
               onClick={signOutDemo}
-              className="flex items-center gap-1.5 rounded-full bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              className="glass-pill flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium text-white/60 hover:text-white"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
               Sign Out
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setShowAuthModal(true)}
-              className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition hover:bg-zinc-200"
+              className="glass-btn-primary flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium"
             >
-              <User className="h-3.5 w-3.5" />
+              <User className="h-3.5 w-3.5" strokeWidth={1.75} />
               {t.common.signIn}
             </button>
           )}
         </div>
       </div>
 
-      {/* Apple HIG Segmented Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2">
-        {(
-          [
-            { id: "favorites", label: t.library.tabFavorites, count: favoriteItems.length, icon: Heart },
-            { id: "watchlist", label: t.library.tabWatchlist, count: watchlistItems.length, icon: Bookmark },
-            { id: "watched", label: t.library.tabWatched, count: watchedItems.length, icon: CheckCircle2 },
-            { id: "taste", label: t.library.tabTaste, count: signals.length, icon: Sparkles },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                active
-                  ? "bg-white text-black"
-                  : "bg-white/[0.05] text-zinc-300 hover:bg-white/10"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] ${
-                  active ? "bg-black/10 text-black" : "bg-white/10 text-zinc-300"
+      {/* Apple Segmented Glass Tabs */}
+      <div className="mt-6">
+        <div className="glass-pill inline-flex flex-wrap items-center gap-1 rounded-2xl p-1 sm:rounded-full">
+          {(
+            [
+              { id: "favorites", label: t.library.tabFavorites, count: favoriteItems.length, icon: Heart },
+              { id: "watchlist", label: t.library.tabWatchlist, count: watchlistItems.length, icon: Bookmark },
+              { id: "watched", label: t.library.tabWatched, count: watchedItems.length, icon: Check },
+              { id: "taste", label: t.library.tabTaste, count: signals.length, icon: Activity },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
+                  active
+                    ? "bg-white/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                    : "text-white/55 hover:text-white"
                 }`}
               >
-                {item.count}
-              </span>
-            </button>
-          );
-        })}
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>{item.label}</span>
+                <span className="text-[11px] text-white/45 tabular-nums">
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Tab Content */}
       <div className="mt-8">
         {tab === "favorites" && (
-          <MediaGrid
-            items={favoriteItems}
-            emptyText={t.library.emptyFavorites}
-          />
+          <MediaGrid items={favoriteItems} emptyText={t.library.emptyFavorites} />
         )}
         {tab === "watchlist" && (
-          <MediaGrid
-            items={watchlistItems}
-            emptyText={t.library.emptyWatchlist}
-          />
+          <MediaGrid items={watchlistItems} emptyText={t.library.emptyWatchlist} />
         )}
         {tab === "watched" && (
-          <MediaGrid
-            items={watchedItems}
-            emptyText={t.library.emptyWatched}
-          />
+          <MediaGrid items={watchedItems} emptyText={t.library.emptyWatched} />
         )}
 
         {tab === "taste" && (
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Top Genres Bar Visualization */}
-            <div className="rounded-3xl bg-[#141419] p-6 ring-1 ring-white/10">
-              <h2 className="text-base font-bold text-white">
+            {/* Top Genres — Monochrome Architectural Bars */}
+            <div className="glass-surface rounded-3xl p-6">
+              <h2 className="text-[15px] font-medium text-white">
                 {t.library.topGenres}
               </h2>
-              <div className="mt-5 space-y-3.5">
+              <div className="mt-5 space-y-4">
                 {tasteProfile.topGenres.length === 0 ? (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-[13px] text-white/45">
                     {locale === "th"
                       ? "ลองกดหัวใจ เก็บ Watchlist หรือสุ่มดูตัวอย่าง เพื่อให้ระบบวิเคราะห์แนวที่คุณชอบ"
                       : "Heart titles, save to Watchlist, or watch trailers to build your genre profile."}
@@ -190,19 +177,19 @@ export default function LibraryPage() {
                 ) : (
                   tasteProfile.topGenres.map(({ genre, score }) => (
                     <div key={genre}>
-                      <div className="mb-1 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-zinc-200">
+                      <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                        <span className="font-medium text-white/85">
                           {getGenreLabel(genre, locale)}
                         </span>
-                        <span className="font-mono text-zinc-400">
+                        <span className="font-mono text-white/45 tabular-nums">
                           +{score.toFixed(1)}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-white/8">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
                         <div
-                          className="h-full rounded-full bg-[#E5484D]"
+                          className="h-full rounded-full bg-white/85 transition-all duration-500"
                           style={{
-                            width: `${Math.max(12, (score / maxGenreScore) * 100)}%`,
+                            width: `${Math.max(10, (score / maxGenreScore) * 100)}%`,
                           }}
                         />
                       </div>
@@ -213,7 +200,7 @@ export default function LibraryPage() {
 
               {/* Streaming Subscriptions */}
               <div className="mt-8 border-t border-white/8 pt-6">
-                <h3 className="mb-3 text-sm font-bold text-white">
+                <h3 className="mb-3 text-[13px] font-medium text-white/75">
                   {t.library.myApps}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -224,13 +211,16 @@ export default function LibraryPage() {
                         key={app.id}
                         type="button"
                         onClick={() => toggleSubscription(app.id)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
                           active
-                            ? "text-white ring-1 ring-white/30"
-                            : "bg-white/[0.04] text-zinc-400 hover:text-white"
+                            ? "bg-white text-black"
+                            : "bg-white/[0.05] text-white/60 hover:bg-white/10 hover:text-white"
                         }`}
-                        style={active ? { backgroundColor: app.color } : undefined}
                       >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: app.color }}
+                        />
                         {app.name}
                       </button>
                     );
@@ -239,17 +229,14 @@ export default function LibraryPage() {
               </div>
             </div>
 
-            {/* Behavioral Signal Log (YouTube-style Engine Feed) */}
-            <div className="rounded-3xl bg-[#141419] p-6 ring-1 ring-white/10">
-              <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-[#F5B942]" />
-                <h2 className="text-base font-bold text-white">
-                  {t.library.recentSignals}
-                </h2>
-              </div>
-              <div className="mt-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
+            {/* Behavioral Signal Log */}
+            <div className="glass-surface rounded-3xl p-6">
+              <h2 className="text-[15px] font-medium text-white">
+                {t.library.recentSignals}
+              </h2>
+              <div className="mt-4 max-h-[380px] space-y-2 overflow-y-auto pr-1">
                 {signals.length === 0 ? (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-[13px] text-white/45">
                     {locale === "th"
                       ? "ยังไม่มีประวัติพฤติกรรม ลองกดสุ่มหรือดูตัวอย่างหนังได้เลย"
                       : "No behavioral signals yet. Spin or watch trailers to see live taste updates."}
@@ -261,26 +248,24 @@ export default function LibraryPage() {
                     return (
                       <div
                         key={sig.id}
-                        className="flex items-center justify-between rounded-xl bg-white/[0.03] px-3.5 py-2.5 text-xs ring-1 ring-white/6"
+                        className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-2.5 text-[12px]"
                       >
                         <div className="min-w-0 pr-3">
-                          <p className="truncate font-semibold text-white">
+                          <p className="truncate font-medium text-white/90">
                             {m
                               ? locale === "th"
                                 ? m.titleTh
                                 : m.titleEn
                               : sig.mediaId}
                           </p>
-                          <p className="text-[11px] text-zinc-400">{sig.eventType}</p>
+                          <p className="text-[11px] text-white/40">{sig.eventType}</p>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
-                            positive
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-red-500/15 text-red-400"
+                          className={`shrink-0 font-mono text-[12px] font-medium tabular-nums ${
+                            positive ? "text-white/85" : "text-white/40"
                           }`}
                         >
-                          {positive ? `+${sig.weight}` : sig.weight}
+                          {positive ? `+${sig.weight.toFixed(1)}` : sig.weight.toFixed(1)}
                         </span>
                       </div>
                     );
@@ -304,14 +289,14 @@ function MediaGrid({
 }) {
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl bg-[#141419] px-6 py-16 text-center text-sm text-zinc-400 ring-1 ring-white/8">
+      <div className="glass-surface rounded-3xl px-6 py-16 text-center text-[13px] text-white/50">
         {emptyText}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-wrap gap-5">
+    <div className="flex flex-wrap gap-6">
       {items.map((item) => (
         <PosterCard key={item.id} item={item} />
       ))}

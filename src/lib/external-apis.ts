@@ -150,8 +150,36 @@ export async function fetchLiveAniListTrending(limit = 12): Promise<MediaItem[]>
   }
 }
 
+const TMDB_GENRE_MAP: Record<number, string> = {
+  28: "Action",
+  10759: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  18: "Drama",
+  14: "Fantasy",
+  10765: "SciFi",
+  27: "Horror",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "SciFi",
+  53: "Thriller",
+};
+
+const TMDB_PROVIDER_ID_MAP: Record<number, { id: string; name: string; shortName: string; color: string; searchBase: string }> = {
+  8: { id: "netflix", name: "Netflix", shortName: "NF", color: "#E50914", searchBase: "https://www.netflix.com/search?q=" },
+  122: { id: "disney", name: "Disney+ Hotstar", shortName: "D+", color: "#113CCF", searchBase: "https://www.hotstar.com/th/explore?search_query=" },
+  337: { id: "disney", name: "Disney+ Hotstar", shortName: "D+", color: "#113CCF", searchBase: "https://www.hotstar.com/th/explore?search_query=" },
+  119: { id: "prime", name: "Prime Video", shortName: "PV", color: "#00A8E1", searchBase: "https://www.primevideo.com/search?phrase=" },
+  1899: { id: "max", name: "Max (HBO)", shortName: "MAX", color: "#002BE7", searchBase: "https://www.max.com/th/en" },
+  350: { id: "appletv", name: "Apple TV+", shortName: "TV+", color: "#2C2C2E", searchBase: "https://tv.apple.com/th" },
+  283: { id: "crunchyroll", name: "Crunchyroll", shortName: "CR", color: "#F47521", searchBase: "https://www.crunchyroll.com/search?q=" },
+};
+
 /**
- * Live TMDB Trending fetcher (auto-activates when TMDB_API_KEY is set in .env.local).
+ * Live TMDB Trending fetcher with real TH Watch Providers, Genres, and YouTube Trailers.
+ * Auto-activates when TMDB_API_KEY is set in .env.local.
  */
 export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
   const apiKey = process.env.TMDB_API_KEY;
@@ -164,42 +192,135 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
     );
     if (!res.ok) return [];
     const json = await res.json();
-    const results = (json?.results ?? []).slice(0, 12);
+    const results = (json?.results ?? [])
+      .filter((r: any) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path)
+      .slice(0, 12);
 
-    return results
-      .filter((r: any) => r.media_type === "movie" || r.media_type === "tv")
-      .map((r: any): MediaItem => {
+    const enriched = await Promise.all(
+      results.map(async (r: any): Promise<MediaItem> => {
         const isMovie = r.media_type === "movie";
-        const title = isMovie ? r.title : r.name;
+        const titleTh = isMovie ? r.title : r.name;
         const origTitle = isMovie ? r.original_title : r.original_name;
         const yearStr = (isMovie ? r.release_date : r.first_air_date) || "2025";
-        const q = encodeURIComponent(origTitle || title);
+        const q = encodeURIComponent(origTitle || titleTh || "");
+
+        // Fetch details + YouTube trailers + TH Watch Providers in one call
+        let youtubeTrailerId = "";
+        let runtimeMinutes = isMovie ? 120 : 48;
+        let episodeCount: number | undefined = undefined;
+        let synopsisEn = r.overview || "";
+        const providersTH: StreamingProvider[] = [];
+
+        try {
+          const detailRes = await fetch(
+            `https://api.themoviedb.org/3/${r.media_type}/${r.id}?api_key=${apiKey}&append_to_response=videos,watch/providers`,
+            { next: { revalidate: 3600 } }
+          );
+          if (detailRes.ok) {
+            const detail = await detailRes.json();
+            if (detail.overview) synopsisEn = detail.overview;
+            if (isMovie && detail.runtime) runtimeMinutes = detail.runtime;
+            if (!isMovie && detail.number_of_episodes) episodeCount = detail.number_of_episodes;
+
+            // Pick official YouTube Trailer or Teaser
+            const vids: any[] = detail?.videos?.results ?? [];
+            const yt =
+              vids.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
+              vids.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+              vids.find((v) => v.site === "YouTube");
+            if (yt?.key) youtubeTrailerId = yt.key;
+
+            // Extract real Thailand (TH) streaming providers
+            const thData = detail?.["watch/providers"]?.results?.TH;
+            const flatrate: any[] = thData?.flatrate ?? [];
+            const seen = new Set<string>();
+            for (const p of flatrate) {
+              const mapped = TMDB_PROVIDER_ID_MAP[p.provider_id];
+              if (mapped && !seen.has(mapped.id)) {
+                seen.add(mapped.id);
+                providersTH.push({
+                  id: mapped.id,
+                  name: mapped.name,
+                  shortName: mapped.shortName,
+                  color: mapped.color,
+                  watchUrl: mapped.searchBase.endsWith("=")
+                    ? `${mapped.searchBase}${q}`
+                    : mapped.searchBase,
+                  monetization: "subscription",
+                  sourceType: "api_sync",
+                });
+              }
+            }
+          }
+        } catch {
+          // Graceful fallback if single detail request fails
+        }
+
+        if (providersTH.length === 0) {
+          providersTH.push({
+            id: "netflix",
+            name: "Netflix",
+            shortName: "NF",
+            color: "#E50914",
+            watchUrl: `https://www.netflix.com/search?q=${q}`,
+            monetization: "subscription",
+            sourceType: "search_fallback",
+          });
+        }
+
+        const mappedGenres = Array.from(
+          new Set(
+            ((r.genre_ids as number[]) || [])
+              .map((id) => TMDB_GENRE_MAP[id])
+              .filter((g): g is string => Boolean(g))
+          )
+        );
+        const genres = mappedGenres.length > 0 ? mappedGenres.slice(0, 4) : ["Drama"];
+        const isAnime =
+          r.original_language === "ja" && genres.includes("Animation");
+
         return {
           id: `tmdb-${r.media_type}-${r.id}`,
-          mediaType: isMovie ? "movie" : "series",
-          category: isMovie ? "movie" : "series",
+          mediaType: isAnime
+            ? isMovie
+              ? "anime_movie"
+              : "anime_series"
+            : isMovie
+              ? "movie"
+              : "series",
+          category: isAnime ? "anime" : isMovie ? "movie" : "series",
           tmdbId: r.id,
-          titleEn: origTitle || title,
-          titleTh: title || origTitle,
-          synopsisTh: r.overview || "เรื่องยอดนิยมอัปเดตสดจาก TMDB",
-          synopsisEn: r.overview || "Trending title fetched live from TMDB.",
+          titleEn: origTitle || titleTh,
+          titleTh: titleTh || origTitle,
+          synopsisTh: r.overview || synopsisEn || "เรื่องยอดนิยมอัปเดตสดจาก TMDB",
+          synopsisEn: synopsisEn || r.overview || "Trending title fetched live from TMDB.",
           releaseYear: Number(yearStr.slice(0, 4)) || 2025,
-          runtimeMinutes: isMovie ? 120 : 48,
+          runtimeMinutes,
+          episodeCount,
           ratingScore: Number((r.vote_average || 7.5).toFixed(1)),
           ratingVotes: r.vote_count || 1000,
-          genres: ["Drama", "Action"],
+          genres,
           tags: ["trending", "tmdb-live"],
-          moods: ["adrenaline"],
-          posterUrl: r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : "",
-          backdropUrl: r.backdrop_path ? `https://image.tmdb.org/t/p/w1280${r.backdrop_path}` : "",
-          youtubeTrailerId: "",
+          moods: genres.includes("Action")
+            ? ["adrenaline"]
+            : genres.includes("Comedy")
+              ? ["cozy"]
+              : genres.includes("Thriller") || genres.includes("Horror")
+                ? ["dark"]
+                : ["emotional"],
+          posterUrl: `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+          backdropUrl: r.backdrop_path
+            ? `https://image.tmdb.org/t/p/w1280${r.backdrop_path}`
+            : `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+          youtubeTrailerId,
           accentColor: "#E5484D",
-          providersTH: [
-            { id: "netflix", name: "Netflix", shortName: "NF", color: "#E50914", watchUrl: `https://www.netflix.com/search?q=${q}`, monetization: "subscription", sourceType: "search_fallback" },
-          ],
+          providersTH,
           trendingScore: 95,
         };
-      });
+      })
+    );
+
+    return enriched;
   } catch {
     return [];
   }

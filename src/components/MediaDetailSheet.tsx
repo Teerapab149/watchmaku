@@ -5,9 +5,9 @@ import {
   X,
   Heart,
   Bookmark,
-  CheckCircle2,
+  Check,
   ThumbsDown,
-  ExternalLink,
+  ArrowUpRight,
   Star,
   Clock,
   Tv,
@@ -49,22 +49,20 @@ export function MediaDetailSheet() {
   return (
     <div
       onClick={() => setSelectedDetailItem(null)}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-xl sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-2xl sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-[#141419] shadow-2xl ring-1 ring-white/15 animate-fade-up"
+        className="glass-panel relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl animate-fade-up"
       >
-        {/* Close button */}
         <button
           type="button"
           onClick={() => setSelectedDetailItem(null)}
-          className="absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-md ring-1 ring-white/20 transition hover:bg-black"
+          className="glass-pill absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full text-white"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.75} />
         </button>
 
-        {/* Trailer Section */}
         <TrailerPlayer
           youtubeId={item.youtubeTrailerId}
           backdropUrl={item.backdropUrl}
@@ -78,71 +76,79 @@ export function MediaDetailSheet() {
           className="rounded-b-none rounded-t-3xl"
         />
 
-        {/* Content Body */}
         <div className="space-y-5 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-400">
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-white">
+              <div className="mb-2 flex flex-wrap items-center gap-2.5 text-[12px] text-white/60 tabular-nums">
+                <span className="font-medium text-white">
                   {CATEGORY_LABELS[item.category][locale]}
                 </span>
+                <span className="h-3 w-px bg-white/20" />
                 <span>{item.releaseYear}</span>
                 {item.episodeCount ? (
-                  <span className="flex items-center gap-1">
-                    <Tv className="h-3.5 w-3.5" />
-                    {item.episodeCount} {t.episodes}
-                  </span>
+                  <>
+                    <span className="h-3 w-px bg-white/20" />
+                    <span className="flex items-center gap-1">
+                      <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      {item.episodeCount} {t.episodes}
+                    </span>
+                  </>
                 ) : item.runtimeMinutes ? (
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {item.runtimeMinutes} {t.minutes}
-                  </span>
+                  <>
+                    <span className="h-3 w-px bg-white/20" />
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      {item.runtimeMinutes} {t.minutes}
+                    </span>
+                  </>
                 ) : null}
-                <span className="flex items-center gap-1 font-bold text-[#F5B942]">
-                  <Star className="h-3.5 w-3.5 fill-[#F5B942]" />
+                <span className="h-3 w-px bg-white/20" />
+                <span className="flex items-center gap-1 font-medium text-white">
+                  <Star className="h-3 w-3 fill-[#F5B942] text-[#F5B942]" />
                   {item.ratingScore.toFixed(1)}
                 </span>
               </div>
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
-              {subtitle && <p className="mt-0.5 text-sm text-zinc-400">{subtitle}</p>}
+              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                {title}
+              </h2>
+              {subtitle && <p className="mt-0.5 text-[13px] text-white/45">{subtitle}</p>}
             </div>
 
-            {/* Action Pills */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => toggleFavorite(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition ${
                   isFav
-                    ? "bg-[#E5484D] text-white"
-                    : "bg-white/8 text-zinc-200 hover:bg-white/15"
+                    ? "bg-white text-black"
+                    : "glass-pill text-white/80 hover:text-white"
                 }`}
               >
-                <Heart className={`h-4 w-4 ${isFav ? "fill-white" : ""}`} />
+                <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-black" : ""}`} strokeWidth={1.75} />
                 {t.favorite}
               </button>
               <button
                 type="button"
                 onClick={() => toggleWatchlist(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition ${
                   isSaved
-                    ? "bg-[#F5B942] text-black"
-                    : "bg-white/8 text-zinc-200 hover:bg-white/15"
+                    ? "bg-white text-black"
+                    : "glass-pill text-white/80 hover:text-white"
                 }`}
               >
-                <Bookmark className={`h-4 w-4 ${isSaved ? "fill-black" : ""}`} />
+                <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-black" : ""}`} strokeWidth={1.75} />
                 {isSaved ? t.inWatchlist : t.watchlist}
               </button>
               <button
                 type="button"
                 onClick={() => markWatched(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-medium transition ${
                   isWatched
-                    ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                    : "bg-white/8 text-zinc-300 hover:bg-white/15"
+                    ? "bg-white/20 text-white"
+                    : "glass-pill text-white/70 hover:text-white"
                 }`}
               >
-                <CheckCircle2 className="h-4 w-4" />
+                <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {t.watched}
               </button>
               <button
@@ -151,34 +157,32 @@ export function MediaDetailSheet() {
                   markNotInterested(item.id);
                   setSelectedDetailItem(null);
                 }}
-                className="flex items-center gap-1 rounded-full bg-white/5 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                className="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white/50 hover:text-white"
                 title={t.notInterested}
               >
-                <ThumbsDown className="h-3.5 w-3.5" />
+                <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
-          <p className="text-sm leading-relaxed text-zinc-300">{synopsis}</p>
+          <p className="text-[14px] leading-relaxed text-white/75">{synopsis}</p>
 
-          {/* Genres */}
           <div className="flex flex-wrap gap-2">
             {item.genres.map((g) => (
               <span
                 key={g}
-                className="rounded-full bg-white/[0.05] px-3 py-1 text-xs font-medium text-zinc-300 ring-1 ring-white/8"
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/65"
               >
                 {getGenreLabel(g, locale)}
               </span>
             ))}
           </div>
 
-          {/* Streaming Providers TH */}
-          <div className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/8">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+            <p className="mb-3 text-[11px] font-medium text-white/45">
               {t.watchOn} (Thailand)
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {item.providersTH.map((p) => (
                 <a
                   key={p.id}
@@ -186,16 +190,17 @@ export function MediaDetailSheet() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => recordOutboundWatch(item.id)}
-                  className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
-                  style={{ backgroundColor: p.color }}
+                  className="glass-pill flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-white"
                 >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: p.color }}
+                  />
                   <span>{p.name}</span>
                   {p.monetization === "free" && (
-                    <span className="rounded bg-black/30 px-1.5 py-0.5 text-[10px]">
-                      FREE
-                    </span>
+                    <span className="text-[10px] text-white/55">Free</span>
                   )}
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-white/55" strokeWidth={1.75} />
                 </a>
               ))}
             </div>

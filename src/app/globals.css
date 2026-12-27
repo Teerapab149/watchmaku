@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #070709;
-  --bg-elevated: #0f0f13;
-  --bg-surface: #16161c;
+  --bg-base: #060608;
+  --bg-elevated: #0e0e12;
+  --bg-surface: #15151b;
   --glass-bg: rgba(255, 255, 255, 0.055);
   --glass-bg-hover: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-specular: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-specular: rgba(255, 255, 255, 0.17);
   --text-primary: #f5f5f7;
   --text-secondary: rgba(245, 245, 247, 0.68);
   --text-muted: rgba(245, 245, 247, 0.42);
@@ -26,7 +26,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Quiet scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -54,39 +53,69 @@ body {
 .glass-surface {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(255, 255, 255, 0.04) 100%
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.035) 100%
   );
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 16px 40px -20px rgba(0, 0, 0, 0.8);
+}
+
+.glass-panel {
+  background: rgba(16, 16, 21, 0.82);
+  backdrop-filter: blur(36px) saturate(170%);
+  -webkit-backdrop-filter: blur(36px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 28px 70px -24px rgba(0, 0, 0, 0.88);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.065);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: background-color 220ms ease, border-color 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .glass-pill:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.22);
 }
 
 .glass-btn-primary {
   background: rgba(245, 245, 247, 0.94);
-  color: #0b0b0e;
+  color: #08080a;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 28px -10px rgba(0, 0, 0, 0.65);
-  transition: background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    0 10px 28px -10px rgba(0, 0, 0, 0.7);
+  transition: background-color 200ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .glass-btn-primary:hover {
   background: #ffffff;
   transform: translateY(-1px);
+}
+.glass-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Minimalist keyboard shortcut keycap */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* Apple TV Poster Elevation */
@@ -101,10 +130,11 @@ body {
     0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
+/* Maku Signature Animations: Cinema Shutter Reveal & Specular Glass Sweep */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -112,6 +142,49 @@ body {
   }
 }
 
+@keyframes shutterReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.975) translateY(8px);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes glassSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
 .animate-fade-up {
-  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shutter {
+  animation: shutterReveal 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-glass-sweep {
+  animation: glassSweep 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-shutter,
+  .animate-glass-sweep {
+    animation: none;
+  }
 }
