@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Unslop Light Graphite + Pure White Translucent Glass */
-  --bg-base: #fafafa;
-  --bg-card: #ffffff;
-  --bg-raised: #f4f4f5;
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.84);
-  --glass-border: rgba(23, 23, 23, 0.08);
-  --glass-border-hover: rgba(23, 23, 23, 0.16);
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --text-muted: #737373;
-  --accent-moss: #4d6b48;
-  --accent-gold: #9a7420;
+  /* ============================================================================
+   * Maku Yin-Yang Zen Garden Palette (60 / 30 / 10 Rule)
+   * 60% Dominant (Yin):  Warm Sumi Ink Obsidian (#0A0A09)
+   * 30% Secondary:       Smoked Shoji & River Stone (#141412, #1C1C19, #A39E93)
+   * 10% Accent (Yang):   Washi Ivory (#F2EFE9) + Zen Moss Sage (#8FA689)
+   * ============================================================================ */
+  --yin-canvas: #0a0a09;
+  --stone-elevated: #141412;
+  --stone-surface: #1c1c19;
+  --shoji-glass: rgba(242, 239, 233, 0.055);
+  --shoji-glass-hover: rgba(242, 239, 233, 0.1);
+  --shoji-border: rgba(242, 239, 233, 0.095);
+  --yang-ivory: #f2efe9;
+  --stone-secondary: #a39e93;
+  --stone-muted: rgba(242, 239, 233, 0.45);
+  --zen-moss: #8fa689;
+  --kintsugi-gold: #d4b475;
 }
 
 * {
@@ -22,8 +26,8 @@
 
 html,
 body {
-  background-color: var(--bg-base);
-  color: var(--text-primary);
+  background-color: var(--yin-canvas);
+  color: var(--yang-ivory);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -37,11 +41,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(23, 23, 23, 0.14);
+  background: rgba(242, 239, 233, 0.13);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(23, 23, 23, 0.28);
+  background: rgba(242, 239, 233, 0.25);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -52,51 +56,54 @@ body {
   scrollbar-width: none;
 }
 
-/* Pure White Translucent Frosted Glass (Apple iOS / VisionOS Light Liquid Glass) */
+/* Single-Layer Smoked Shoji Glass (30% Secondary Role) */
 .glass-surface {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(23, 23, 23, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 8px 24px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(
+    180deg,
+    rgba(242, 239, 233, 0.068) 0%,
+    rgba(242, 239, 233, 0.032) 100%
+  );
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(242, 239, 233, 0.095);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.13),
+    0 16px 40px -20px rgba(0, 0, 0, 0.8);
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(36px) saturate(175%);
-  -webkit-backdrop-filter: blur(36px) saturate(175%);
-  border: 1px solid rgba(23, 23, 23, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 20px 60px -20px rgba(0, 0, 0, 0.12);
+  background: rgba(18, 18, 16, 0.88);
+  backdrop-filter: blur(36px) saturate(150%);
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  border: 1px solid rgba(242, 239, 233, 0.11);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.14),
+    0 28px 72px -24px rgba(0, 0, 0, 0.9);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(23, 23, 23, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 1px 2px rgba(0, 0, 0, 0.04);
+  background: rgba(242, 239, 233, 0.06);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.13);
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .glass-pill:hover {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(242, 239, 233, 0.12);
+  border-color: rgba(242, 239, 233, 0.22);
 }
 
-/* Primary action on Light Graphite: crisp ink fill with white text (Zero Red) */
+/* Yang Accent Primary Button (10% Accent Role — Crisp Washi Ivory on Sumi Ink) */
 .glass-btn-primary {
-  background: #171717;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  background: #f2efe9;
+  color: #0a0a09;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -10px rgba(0, 0, 0, 0.75);
   transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .glass-btn-primary:hover {
-  background: #2b2b2b;
+  background: #ffffff;
   transform: translateY(-1px);
 }
 .glass-btn-primary:active {
@@ -113,26 +120,27 @@ body {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  background: rgba(23, 23, 23, 0.06);
-  border: 1px solid rgba(23, 23, 23, 0.12);
-  color: #525252;
+  background: rgba(242, 239, 233, 0.08);
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  color: #a39e93;
 }
 
-/* Gallery Poster Lift */
+/* Smooth Apple TV Poster Elevation */
 .apple-card {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease;
 }
 .apple-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.16);
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(242, 239, 233, 0.22);
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -154,11 +162,11 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeSlideUp 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-shutter {
-  animation: shutterReveal 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: shutterReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

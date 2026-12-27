@@ -27,17 +27,17 @@ export function FeedbackToast() {
           <img
             src={pendingFeedbackItem.posterUrl}
             alt={title}
-            className="h-12 w-9 rounded-lg border border-[#171717]/10 object-cover"
+            className="h-12 w-9 rounded-lg border border-[#f2efe9]/10 object-cover"
           />
           <div>
-            <p className="text-[11px] font-medium text-[#737373]">{t.promptTitle}</p>
-            <p className="line-clamp-1 text-[13px] font-medium text-[#171717]">{title}</p>
+            <p className="text-[11px] font-medium text-[#a39e93]">{t.promptTitle}</p>
+            <p className="line-clamp-1 text-[13px] font-medium text-[#f2efe9]">{title}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={dismissFeedbackPrompt}
-          className="rounded-full p-1 text-[#737373] hover:bg-[#171717]/[0.06] hover:text-[#171717]"
+          className="rounded-full p-1 text-[#a39e93] hover:bg-[#f2efe9]/10 hover:text-[#f2efe9]"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
@@ -61,7 +61,7 @@ export function FeedbackToast() {
             markWatched(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#171717]"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#f2efe9]"
         >
           <ThumbsUp className="h-3.5 w-3.5" strokeWidth={1.6} />
           Like
@@ -72,7 +72,7 @@ export function FeedbackToast() {
             markNotInterested(pendingFeedbackItem.id);
             dismissFeedbackPrompt();
           }}
-          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#737373] hover:text-[#171717]"
+          className="glass-pill flex items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium text-[#a39e93] hover:text-[#f2efe9]"
         >
           <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.6} />
           Pass

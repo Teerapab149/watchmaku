@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Home, Dices, Clapperboard, Bookmark } from "lucide-react";
+import { Home, Dices, Clapperboard, Bookmark, Search } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { MakuLogo } from "@/components/MakuLogo";
 import { BRAND } from "@/lib/brand";
@@ -12,7 +12,7 @@ import { UI_TEXT } from "@/lib/i18n";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { profile, setLocale, setShowAuthModal } = useKinora();
+  const { profile, setLocale, setShowAuthModal, setShowSearchModal } = useKinora();
   const [scrolled, setScrolled] = useState(false);
 
   const locale = profile.locale;
@@ -20,7 +20,7 @@ export function Navbar() {
   const isReels = pathname === "/reels";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -35,24 +35,24 @@ export function Navbar() {
 
   return (
     <>
-      {/* Single-Layer Pure White Frosted Glass Navbar — Zero Double-Glass */}
+      {/* Full-Viewport Single-Layer Yin-Yang Smoked Shoji Navbar */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-200 ${
-          scrolled || isReels
-            ? "border-b border-[#171717]/[0.08] bg-white/78 backdrop-blur-2xl"
-            : "border-b border-transparent bg-white/55 backdrop-blur-xl"
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          scrolled && !isReels
+            ? "border-b border-[#f2efe9]/[0.08] bg-[#0a0a09]/82 backdrop-blur-2xl"
+            : "border-b border-transparent bg-gradient-to-b from-[#0a0a09]/80 via-[#0a0a09]/35 to-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          {/* Brand */}
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
+          {/* Left: Maku Iconic Brand */}
           <Link href="/" className="flex w-[124px] items-center gap-2.5">
             <MakuLogo className="h-6 w-6 shrink-0" />
-            <span className="text-[16px] font-semibold tracking-tight text-[#171717]">
+            <span className="text-[16px] font-medium tracking-[0.03em] text-[#f2efe9]">
               {BRAND.name}
             </span>
           </Link>
 
-          {/* Center Nav: Fixed-Width Magnetic Sliding Frosted Pill */}
+          {/* Center: Fixed-Width Magnetic Sliding Nav (Zero Layout Shift on TH <-> EN) */}
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const active = pathname === item.href;
@@ -60,15 +60,15 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex w-[104px] items-center justify-center rounded-full py-1.5 text-[13px] font-medium transition-colors ${
-                    active ? "text-[#171717]" : "text-[#737373] hover:text-[#171717]"
+                  className={`relative flex w-[106px] items-center justify-center rounded-full py-1.5 text-[13px] font-medium transition-colors ${
+                    active ? "text-[#0a0a09]" : "text-[#a39e93] hover:text-[#f2efe9]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="maku-main-nav-pill"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full border border-[#171717]/[0.08] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#f2efe9] shadow-[0_2px_12px_rgba(0,0,0,0.4)]"
                     />
                   )}
                   <span className="relative z-10 whitespace-nowrap">{item.label}</span>
@@ -77,31 +77,45 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right: Tactile TH | EN Switch + Fixed-Width Quiet Sign In */}
-          <div className="flex items-center justify-end gap-3">
+          {/* Right: Global Search (Cmd+K) + Tactile TH|EN Switch + Fixed Sign In */}
+          <div className="flex items-center justify-end gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setShowSearchModal(true)}
+              aria-label="Global Search"
+              className="flex h-8 items-center gap-2 rounded-full border border-[#f2efe9]/12 bg-[#f2efe9]/[0.05] px-2.5 text-[12px] text-[#a39e93] transition hover:border-[#f2efe9]/25 hover:text-[#f2efe9] sm:px-3"
+            >
+              <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span className="hidden lg:inline">
+                {locale === "th" ? "ค้นหาทั่วโลก" : "Search"}
+              </span>
+              <span className="keycap hidden lg:inline-flex">⌘K</span>
+            </button>
+
+            {/* Tactile TH | EN Toggle Switch */}
             <button
               type="button"
               onClick={() => setLocale(locale === "th" ? "en" : "th")}
               aria-label="Toggle language"
-              className="relative flex h-8 w-[76px] shrink-0 items-center rounded-full border border-[#171717]/[0.09] bg-[#171717]/[0.05] p-[3px]"
+              className="relative flex h-8 w-[74px] shrink-0 items-center rounded-full border border-[#f2efe9]/12 bg-[#f2efe9]/[0.05] p-[3px]"
             >
               <motion.span
                 layout
-                transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                className={`absolute bottom-[3px] top-[3px] w-[34px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.12)] ${
-                  locale === "th" ? "left-[3px]" : "left-[37px]"
+                transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                className={`absolute bottom-[3px] top-[3px] w-[33px] rounded-full bg-[#f2efe9] shadow-sm ${
+                  locale === "th" ? "left-[3px]" : "left-[36px]"
                 }`}
               />
               <span
                 className={`relative z-10 w-1/2 text-center text-[11px] font-semibold transition-colors ${
-                  locale === "th" ? "text-[#171717]" : "text-[#737373]"
+                  locale === "th" ? "text-[#0a0a09]" : "text-[#a39e93]"
                 }`}
               >
                 TH
               </span>
               <span
                 className={`relative z-10 w-1/2 text-center text-[11px] font-semibold transition-colors ${
-                  locale === "en" ? "text-[#171717]" : "text-[#737373]"
+                  locale === "en" ? "text-[#0a0a09]" : "text-[#a39e93]"
                 }`}
               >
                 EN
@@ -111,9 +125,9 @@ export function Navbar() {
             {profile.isAuthenticated ? (
               <Link
                 href="/library"
-                className="flex h-8 w-[108px] shrink-0 items-center justify-center gap-2 rounded-full border border-[#171717]/[0.1] bg-white/80 px-2.5 text-[12px] font-medium text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-white"
+                className="flex h-8 w-[104px] shrink-0 items-center justify-center gap-2 rounded-full border border-[#f2efe9]/12 bg-[#f2efe9]/[0.06] px-2.5 text-[12px] font-medium text-[#f2efe9] transition hover:bg-[#f2efe9]/12"
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] text-[10px] font-semibold text-white">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#8fa689] text-[10px] font-semibold text-[#0a0a09]">
                   {profile.avatarInitials}
                 </span>
                 <span className="truncate">{profile.displayName}</span>
@@ -122,7 +136,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setShowAuthModal(true)}
-                className="flex h-8 w-[104px] shrink-0 items-center justify-center rounded-full border border-[#171717]/[0.1] bg-white/85 text-[12px] font-medium text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-white"
+                className="flex h-8 w-[96px] shrink-0 items-center justify-center rounded-full border border-[#f2efe9]/14 bg-[#f2efe9]/[0.06] text-[12px] font-medium text-[#f2efe9] transition hover:bg-[#f2efe9]/14"
               >
                 {t.common.signIn}
               </button>
@@ -131,8 +145,8 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Floating Frosted White Bottom Dock */}
-      <nav className="fixed inset-x-4 bottom-3 z-40 md:hidden">
+      {/* Mobile Floating Smoked Shoji Bottom Dock (Safe-Area Responsive) */}
+      <nav className="fixed inset-x-3 bottom-3 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="glass-surface grid h-14 grid-cols-4 rounded-2xl px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -142,10 +156,13 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition ${
-                  active ? "text-[#171717]" : "text-[#737373]"
+                  active ? "text-[#f2efe9]" : "text-[#a39e93]"
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                <Icon
+                  className={`h-[18px] w-[18px] ${active ? "text-[#8fa689]" : ""}`}
+                  strokeWidth={1.6}
+                />
                 <span>{item.label}</span>
               </Link>
             );

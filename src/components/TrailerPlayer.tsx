@@ -56,8 +56,8 @@ export function TrailerPlayer({
 
   const containerCls =
     aspect === "fill"
-      ? `relative w-full h-full overflow-hidden bg-[#f4f4f5] ${className}`
-      : `relative w-full aspect-video overflow-hidden rounded-2xl bg-[#f4f4f5] ${className}`;
+      ? `relative w-full h-full overflow-hidden bg-[#141412] ${className}`
+      : `relative w-full aspect-video overflow-hidden rounded-2xl bg-[#141412] ${className}`;
 
   const embedSrc = youtubeId
     ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=${muted ? 1 : 0}&controls=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${youtubeId}`
@@ -83,7 +83,7 @@ export function TrailerPlayer({
                 onToggleMute();
               }}
               aria-label={muted ? "Unmute" : "Mute"}
-              className="glass-pill absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full text-[#171717]"
+              className="glass-pill absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full text-[#f2efe9]"
             >
               {muted ? (
                 <VolumeX className="h-4 w-4" strokeWidth={1.6} />
@@ -103,12 +103,12 @@ export function TrailerPlayer({
               src={fallbackImg}
               alt={title}
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="h-full w-full bg-[#f4f4f5]" />
+            <div className="h-full w-full bg-[#141412]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a09]/85 via-black/20 to-transparent" />
           {youtubeId && (
             <button
               type="button"
@@ -117,7 +117,7 @@ export function TrailerPlayer({
                 setIsPlaying(true);
               }}
               aria-label="Play trailer"
-              className="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/88 text-[#171717] shadow-lg backdrop-blur-xl transition duration-300 group-hover:scale-105 group-hover:bg-white"
+              className="glass-surface absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[#f2efe9] transition duration-300 group-hover:scale-105 group-hover:bg-[#f2efe9] group-hover:text-[#0a0a09]"
             >
               <Play className="ml-0.5 h-6 w-6 fill-current" />
             </button>
