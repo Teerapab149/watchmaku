@@ -29,14 +29,28 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-screen bg-[#0b0b0e] text-[#f5f5f7] antialiased"
+        className="min-h-screen bg-[#0b0b0a] text-[#efece6] antialiased"
         style={{
           fontFamily: "'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif",
         }}
       >
+        {/* Ultra-subtle Karesansui (Zen Raked-Sand) Ambient Background Geometry */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.032]"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <circle cx="1200" cy="220" r="180" stroke="#EFECE6" strokeWidth="1" />
+          <circle cx="1200" cy="220" r="245" stroke="#EFECE6" strokeWidth="1" />
+          <circle cx="1200" cy="220" r="310" stroke="#EFECE6" strokeWidth="1" />
+          <circle cx="180" cy="780" r="220" stroke="#EFECE6" strokeWidth="1" />
+          <circle cx="180" cy="780" r="295" stroke="#EFECE6" strokeWidth="1" />
+        </svg>
         <KinoraProvider>
           <Navbar />
-          <main className="min-h-screen">{children}</main>
+          <main className="relative z-10 min-h-screen">{children}</main>
           <OnboardingModal />
           <AuthModal />
           <MediaDetailSheet />

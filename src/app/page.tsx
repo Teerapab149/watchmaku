@@ -135,7 +135,7 @@ export default function HomePage() {
   const heroRating = heroPick ? getPrimaryRating(heroPick.item) : null;
 
   return (
-    <div className="min-h-screen bg-[#060608] pb-28 md:pb-20">
+    <div className="min-h-screen bg-transparent pb-28 md:pb-20">
       {/* Full-Bleed Clean Cinema Hero (No stacked promo boxes) */}
       {heroPick && !searchResults && (
         <section className="relative flex min-h-[72vh] w-full items-end overflow-hidden sm:min-h-[78vh]">

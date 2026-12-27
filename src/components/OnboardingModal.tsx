@@ -13,6 +13,7 @@ import { useKinora } from "@/context/KinoraContext";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { SlidingTabs } from "@/components/SlidingTabs";
 import { RatingBadge } from "@/components/RatingBadge";
+import { MakuLogo } from "@/components/MakuLogo";
 import {
   CATEGORY_LABELS,
   GENRE_LABELS,
@@ -154,11 +155,9 @@ export function OnboardingModal() {
       <div className="glass-panel relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl animate-fade-up">
         {/* Top Bar */}
         <div className="flex items-center justify-between border-b border-white/8 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-white/10">
-              <span className="h-2 w-2 rounded-full bg-white" />
-            </span>
-            <span className="text-[14px] font-semibold tracking-tight text-white">
+          <div className="flex items-center gap-2.5">
+            <MakuLogo className="h-6 w-6 shrink-0" />
+            <span className="text-[14px] font-semibold tracking-[0.02em] text-[#efece6]">
               {BRAND.name}
             </span>
             <span className="text-[12px] text-white/40 tabular-nums">

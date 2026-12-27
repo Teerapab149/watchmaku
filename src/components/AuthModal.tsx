@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, Check } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
+import { MakuLogo } from "@/components/MakuLogo";
 import { BRAND } from "@/lib/brand";
 import { UI_TEXT } from "@/lib/i18n";
 
@@ -33,11 +34,9 @@ export function AuthModal() {
         </button>
 
         <div className="mb-5 flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
-            <span className="h-2.5 w-2.5 rounded-full bg-white" />
-          </span>
+          <MakuLogo className="h-8 w-8 shrink-0" />
           <div>
-            <h3 className="text-base font-semibold text-white">{t.syncAccountTitle}</h3>
+            <h3 className="text-base font-semibold text-[#efece6]">{t.syncAccountTitle}</h3>
             <p className="text-[12px] text-white/45">{BRAND.name}</p>
           </div>
         </div>

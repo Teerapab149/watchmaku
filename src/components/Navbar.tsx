@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Home, Dices, Clapperboard, Bookmark } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
+import { MakuLogo } from "@/components/MakuLogo";
 import { BRAND } from "@/lib/brand";
 import { UI_TEXT } from "@/lib/i18n";
 
@@ -43,12 +44,10 @@ export function Navbar() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          {/* Brand Wordmark */}
-          <Link href="/" className="flex w-[120px] items-center gap-2.5">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
-              <span className="h-2 w-2 rounded-full bg-white" />
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight text-white">
+          {/* Brand Wordmark + Iconic Chosen Frame Logo */}
+          <Link href="/" className="flex w-[124px] items-center gap-2.5">
+            <MakuLogo className="h-6 w-6 shrink-0" />
+            <span className="text-[15px] font-semibold tracking-[0.02em] text-[#efece6]">
               {BRAND.name}
             </span>
           </Link>

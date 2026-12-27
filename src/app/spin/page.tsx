@@ -199,7 +199,7 @@ export default function SpinPage() {
   const isWatched = inter?.status === "watched";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#060608] px-4 pb-28 pt-24 sm:px-6 md:pb-16">
+    <div className="relative min-h-screen overflow-hidden bg-transparent px-4 pb-28 pt-24 sm:px-6 md:pb-16">
       {/* Ambient Projector Backdrop (softly shifts with the active film's poster) */}
       {item && (
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
