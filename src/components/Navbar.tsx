@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Home, Dices, Clapperboard, Bookmark, Search } from "lucide-react";
+import { Home, Dices, Clapperboard, Bookmark, Search, Users } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { MakuLogo } from "@/components/MakuLogo";
 import { BRAND } from "@/lib/brand";
@@ -29,7 +29,8 @@ export function Navbar() {
   const navItems = [
     { href: "/", label: t.nav.home, icon: Home },
     { href: "/spin", label: t.nav.spin, icon: Dices },
-    { href: "/reels", label: t.nav.reels, icon: Clapperboard },
+    { href: "/reels", label: locale === "th" ? "Reels" : "Reels", icon: Clapperboard },
+    { href: "/match", label: locale === "th" ? "ดูด้วยกัน" : "Match", icon: Users },
     { href: "/library", label: t.nav.library, icon: Bookmark },
   ];
 
@@ -60,7 +61,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex w-[106px] items-center justify-center rounded-full py-1.5 text-[13px] font-medium transition-colors ${
+                  className={`relative flex w-[92px] items-center justify-center rounded-full py-1.5 text-[13px] font-medium transition-colors ${
                     active ? "text-[#0a0a09]" : "text-[#a39e93] hover:text-[#f2efe9]"
                   }`}
                 >
@@ -147,7 +148,7 @@ export function Navbar() {
 
       {/* Mobile Floating Smoked Shoji Bottom Dock (Safe-Area Responsive) */}
       <nav className="fixed inset-x-3 bottom-3 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="glass-surface grid h-14 grid-cols-4 rounded-2xl px-1">
+        <div className="glass-surface grid h-14 grid-cols-5 rounded-2xl px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;

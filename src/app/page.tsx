@@ -12,6 +12,7 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  RefreshCw,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { scoreCatalogItems } from "@/lib/recommender";
@@ -76,6 +77,7 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<"all" | MediaCategory>("all");
   const [activeMood, setActiveMood] = useState<string | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [ritualSeed, setRitualSeed] = useState(0);
 
   const locale = profile.locale;
   const t = UI_TEXT[locale];
@@ -143,6 +145,44 @@ export default function HomePage() {
   );
 
   const heroRating = heroPick ? getPrimaryRating(heroPick.item) : null;
+
+  // Maku Signature: Tonight's 3-Pick Zen Ritual (Safe Bet | Hidden Gem | Wildcard)
+  const tonightRitual = useMemo(() => {
+    const pool = forYouFiltered.length >= 6 ? forYouFiltered : rankedForYou;
+    if (pool.length < 3) return [];
+    const safeIdx = (1 + ritualSeed) % Math.max(1, Math.min(6, pool.length));
+    const safeBet = pool[safeIdx];
+    const hiddenPool = pool.filter(
+      (s) => s.item.id !== safeBet.item.id && s.item.ratingScore >= 8.2
+    );
+    const hiddenGem =
+      hiddenPool[(Math.floor(hiddenPool.length / 2) + ritualSeed) % Math.max(1, hiddenPool.length)] ??
+      pool[2];
+    const wildPool = pool.filter(
+      (s) => s.item.id !== safeBet.item.id && s.item.id !== hiddenGem.item.id
+    );
+    const wildcard =
+      wildPool[(wildPool.length - 1 - (ritualSeed % Math.max(1, wildPool.length))) % Math.max(1, wildPool.length)] ??
+      pool[pool.length - 1];
+
+    return [
+      {
+        roleTh: "ตรงใจชัวร์ · Safe Bet",
+        roleEn: "Safe Bet",
+        scored: safeBet,
+      },
+      {
+        roleTh: "ของดีซ่อนอยู่ · Hidden Gem",
+        roleEn: "Hidden Gem",
+        scored: hiddenGem,
+      },
+      {
+        roleTh: "เปิดโลกคืนนี้ · Wildcard",
+        roleEn: "Wildcard",
+        scored: wildcard,
+      },
+    ];
+  }, [forYouFiltered, rankedForYou, ritualSeed]);
 
   return (
     <div className="min-h-screen w-full bg-transparent pb-28 md:pb-20">
@@ -355,6 +395,69 @@ export default function HomePage() {
 
       {/* 3. FULL-VIEWPORT DISCOVERY CAROUSEL ROWS */}
       <div className="w-full space-y-12 px-4 pt-10 sm:px-6 lg:px-10 xl:px-14">
+        {/* Maku Signature: Tonight's 3-Pick Zen Ritual */}
+        {tonightRitual.length === 3 && (
+          <section>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[19px] font-medium tracking-tight text-[#f2efe9] sm:text-[21px]">
+                  {locale === "th"
+                    ? "3 เรื่องคัดพิเศษสำหรับคืนนี้"
+                    : "Tonight's 3-Pick Ritual"}
+                </h2>
+                <p className="mt-0.5 text-[12px] text-[#a39e93]">
+                  {locale === "th"
+                    ? "เลือก 1 จาก 3 สไตล์: ตรงใจชัวร์ | ของดีนอกกระแส | เปิดโลกแนวใหม่"
+                    : "One calm choice across three moods: Safe Bet | Hidden Gem | Wildcard"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRitualSeed((s) => s + 1)}
+                className="glass-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-[#f2efe9]"
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-[#8fa689]" strokeWidth={1.6} />
+                <span>{locale === "th" ? "จัดชุดใหม่" : "Refresh Ritual"}</span>
+              </button>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {tonightRitual.map(({ roleTh, roleEn, scored }) => {
+                const it = scored.item;
+                return (
+                  <div
+                    key={`${roleEn}-${it.id}`}
+                    onClick={() => setSelectedDetailItem(it)}
+                    className="apple-card group glass-surface flex cursor-pointer items-center gap-4 overflow-hidden rounded-2xl p-3.5"
+                  >
+                    <img
+                      src={it.posterUrl}
+                      alt={it.titleEn}
+                      className="h-28 w-20 shrink-0 rounded-xl border border-[#f2efe9]/10 object-cover"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <span className="text-[11px] font-medium text-[#8fa689]">
+                        {locale === "th" ? roleTh : roleEn}
+                      </span>
+                      <h3 className="truncate text-[15px] font-medium text-[#f2efe9]">
+                        {locale === "th" ? it.titleTh : it.titleEn}
+                      </h3>
+                      <div className="flex items-center gap-2 text-[11px] text-[#a39e93] tabular-nums">
+                        <RatingBadge item={it} className="!px-2 !py-0 !text-[10px]" />
+                        <MetaDivider className="!h-2.5" />
+                        <span>{it.releaseYear}</span>
+                      </div>
+                      <p className="line-clamp-1 text-[11px] text-[#a39e93]">
+                        {locale === "th" ? scored.reasonTh : scored.reasonEn}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Row 1: Editorial 16:9 Featured Cards */}
         <CarouselRow
           title={t.home.forYouTitle}

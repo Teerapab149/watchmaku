@@ -9,6 +9,8 @@ import {
   LogOut,
   User,
   RotateCcw,
+  Download,
+  Loader2,
 } from "lucide-react";
 import { useKinora } from "@/context/KinoraContext";
 import { PosterCard } from "@/components/PosterCard";
@@ -28,12 +30,55 @@ export default function LibraryPage() {
     setShowOnboarding,
     setShowAuthModal,
     toggleSubscription,
+    toggleFavorite,
+    addDynamicMediaItem,
     signOutDemo,
   } = useKinora();
 
   const [tab, setTab] = useState<Tab>("favorites");
+  const [aniUser, setAniUser] = useState("");
+  const [aniImporting, setAniImporting] = useState(false);
+  const [aniStatus, setAniStatus] = useState<string | null>(null);
   const locale = profile.locale;
   const t = UI_TEXT[locale];
+
+  const handleImportAniList = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aniUser.trim()) return;
+    setAniImporting(true);
+    setAniStatus(null);
+    try {
+      const res = await fetch(
+        `/api/import/anilist?username=${encodeURIComponent(aniUser.trim())}`
+      );
+      const data = await res.json();
+      if (!res.ok || !data?.items?.length) {
+        setAniStatus(
+          data?.error ||
+            (locale === "th"
+              ? "ไม่พบผู้ใช้ AniList หรือโปรไฟล์เป็นส่วนตัว"
+              : "AniList user not found or list is private")
+        );
+      } else {
+        for (const item of data.items) {
+          addDynamicMediaItem(item);
+          if (!interactions[item.id]?.isFavorite) {
+            toggleFavorite(item.id);
+          }
+        }
+        setAniStatus(
+          locale === "th"
+            ? `นำเข้าอนิเมะ ${data.items.length} เรื่องจาก AniList สำเร็จแล้ว!`
+            : `Imported ${data.items.length} top anime from AniList!`
+        );
+        setAniUser("");
+      }
+    } catch {
+      setAniStatus(locale === "th" ? "เชื่อมต่อ AniList ไม่สำเร็จ" : "Failed to connect to AniList");
+    } finally {
+      setAniImporting(false);
+    }
+  };
 
   const catalogMap = useMemo(
     () => new Map(catalog.map((m) => [m.id, m])),
@@ -225,6 +270,42 @@ export default function LibraryPage() {
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Live AniList Taste Importer */}
+              <div className="mt-8 border-t border-[#f2efe9]/8 pt-6">
+                <h3 className="text-[13px] font-medium text-[#f2efe9]">
+                  {locale === "th" ? "นำเข้ารสนิยมจาก AniList" : "Import Taste from AniList"}
+                </h3>
+                <p className="mt-0.5 text-[11px] text-[#a39e93]">
+                  {locale === "th"
+                    ? "ใส่ชื่อผู้ใช้ AniList (สาธารณะ) เพื่อดึงอนิเมะที่คุณให้คะแนนสูงสุดมาสอนระบบทันที"
+                    : "Enter a public AniList username to import your top-rated anime into Favorites."}
+                </p>
+                <form onSubmit={handleImportAniList} className="mt-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={aniUser}
+                    onChange={(e) => setAniUser(e.target.value)}
+                    placeholder="AniList username..."
+                    className="flex-1 rounded-xl border border-[#f2efe9]/12 bg-[#f2efe9]/[0.04] px-3.5 py-2 text-[12px] text-[#f2efe9] placeholder-[#a39e93]/60 outline-none focus:border-[#f2efe9]/30"
+                  />
+                  <button
+                    type="submit"
+                    disabled={aniImporting}
+                    className="glass-btn-primary flex items-center gap-1.5 rounded-xl px-4 py-2 text-[12px] font-medium disabled:opacity-60"
+                  >
+                    {aniImporting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    )}
+                    <span>{locale === "th" ? "นำเข้า" : "Import"}</span>
+                  </button>
+                </form>
+                {aniStatus && (
+                  <p className="mt-2 text-[12px] text-[#8fa689]">{aniStatus}</p>
+                )}
               </div>
             </div>
 

@@ -194,7 +194,7 @@ export async function fetchLiveTMDBTrending(): Promise<MediaItem[]> {
     const json = await res.json();
     const results = (json?.results ?? [])
       .filter((r: any) => (r.media_type === "movie" || r.media_type === "tv") && r.poster_path)
-      .slice(0, 12);
+      .slice(0, 18);
 
     const enriched = await Promise.all(
       results.map(async (r: any): Promise<MediaItem> => {

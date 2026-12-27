@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   X,
   Heart,
@@ -41,10 +41,42 @@ export function MediaDetailSheet() {
   const [showReport, setShowReport] = useState(false);
   const [reportProvider, setReportProvider] = useState("Bilibili TH");
   const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [hydratedPatch, setHydratedPatch] = useState<Partial<typeof selectedDetailItem> | null>(null);
+
+  // On-demand hydration for global-search TMDB items (fetches real YouTube Trailer + TH Watch Providers + IMDb/RT)
+  useEffect(() => {
+    setHydratedPatch(null);
+    if (!selectedDetailItem) return;
+    if (!selectedDetailItem.id.startsWith("tmdb-") || selectedDetailItem.youtubeTrailerId) {
+      return;
+    }
+    let active = true;
+    fetch(`/api/media/${encodeURIComponent(selectedDetailItem.id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && data?.hydrated) {
+          setHydratedPatch(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [selectedDetailItem]);
 
   if (!selectedDetailItem) return null;
 
-  const item = selectedDetailItem;
+  const item = hydratedPatch
+    ? {
+        ...selectedDetailItem,
+        youtubeTrailerId: hydratedPatch.youtubeTrailerId || selectedDetailItem.youtubeTrailerId,
+        runtimeMinutes: hydratedPatch.runtimeMinutes ?? selectedDetailItem.runtimeMinutes,
+        episodeCount: hydratedPatch.episodeCount ?? selectedDetailItem.episodeCount,
+        providersTH: hydratedPatch.providersTH ?? selectedDetailItem.providersTH,
+        imdbScore: hydratedPatch.imdbScore ?? selectedDetailItem.imdbScore,
+        rottenTomatoes: hydratedPatch.rottenTomatoes ?? selectedDetailItem.rottenTomatoes,
+      }
+    : selectedDetailItem;
   const locale = profile.locale;
   const t = UI_TEXT[locale].common;
   const inter = interactions[item.id];

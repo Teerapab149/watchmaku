@@ -14,7 +14,7 @@ export async function GET() {
 
   const [seedAniImages, liveAnime, liveTmdb] = await Promise.all([
     fetchAniListImagesByIds(seedAniIds),
-    fetchLiveAniListTrending(10),
+    fetchLiveAniListTrending(20),
     fetchLiveTMDBTrending(),
   ]);
 
