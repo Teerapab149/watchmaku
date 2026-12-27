@@ -282,14 +282,14 @@ export default function HomePage() {
 
       {/* 2. FULL-WIDTH UNIFIED COMMAND & MOOD STRIP */}
       <div className="w-full px-4 pt-4 sm:px-6 lg:px-10 xl:px-14">
-        <div className="glass-surface flex flex-col gap-3 rounded-2xl p-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="overflow-x-auto no-scrollbar">
+        <div className="glass-surface flex flex-col gap-3 rounded-2xl p-2.5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+            <div className="shrink-0 overflow-x-auto no-scrollbar">
               <SlidingTabs
                 layoutId="home-category-filter"
                 activeId={activeCategory}
                 onChange={setActiveCategory}
-                itemMinWidthClass="min-w-[84px]"
+                itemMinWidthClass="min-w-[82px]"
                 className="border-0 bg-transparent p-0.5"
                 items={[
                   { id: "all", label: t.common.all },
@@ -300,7 +300,7 @@ export default function HomePage() {
               />
             </div>
 
-            <MetaDivider className="hidden h-5 sm:inline-block" />
+            <MetaDivider className="hidden h-5 md:inline-block" />
 
             {/* Zen Mood Quick-Filter Pills */}
             <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
